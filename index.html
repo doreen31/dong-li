@@ -1,1656 +1,2095 @@
 <!DOCTYPE html>
-<html lang="zh-TW" class="dark">
+<html lang="zh-Hant" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>動曆 (SportCal) 🏎️ | 跨時區職業運動觀賽日曆</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & JetBrains Mono -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>動曆 SportCal 🏎️ | 跨國體育觀賽日曆</title>
 
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'PingFang TC', 'Microsoft JhengHei', 'system-ui', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        f1: '#f43f5e',          // rose-500
-                        motogp: '#ef4444',      // red-500
-                        nba: '#f59e0b',         // amber-500
-                        twbasket: '#eab308',    // yellow-500
-                        mlb: '#3b82f6',         // blue-500
-                        cpbl: '#a855f7',        // purple-500
-                        npb: '#f97316',         // orange-500
-                        kbo: '#d946ef',         // fuchsia-500
-                        epl: '#38bdf8',         // sky-400 (英超)
-                        ligue1: '#fbbf24',      // amber-400 (法甲)
-                        seriea: '#60a5fa',      // blue-400 (義甲)
-                        laliga: '#f87171',      // red-400 (西甲)
-                        bundesliga: '#4ade80',  // green-400 (德甲)
-                        ucl: '#818cf8',         // indigo-400 (歐冠)
-                        unl: '#2dd4bf',         // teal-400 (歐國聯)
-                        tabletennis: '#06b6d4', // cyan-500
-                        tennis: '#84cc16',      // lime-500
-                        badminton: '#0ea5e9',   // sky-500
-                        volleyball: '#ec4899',  // pink-500
-                        golf: '#14b8a6',        // teal-500
-                        ufc: '#8b5cf6',         // violet-500
-                        lol: '#6366f1',         // indigo-500
-                    }
-                }
-            }
-        }
-    </script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
 
-    <style>
-        body {
-            background-color: #020617; /* bg-slate-950 */
-            color: #f1f5f9; /* text-slate-100 */
-            overflow-x: hidden;
-            background-image: 
-                radial-gradient(at 0% 0%, rgba(244, 63, 94, 0.07) 0px, transparent 50%),
-                radial-gradient(at 100% 0%, rgba(59, 130, 246, 0.07) 0px, transparent 50%),
-                radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.05) 0px, transparent 50%);
-            background-attachment: fixed;
-        }
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #020617;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #1e293b;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #334155;
-        }
-        @keyframes pulse-glow {
-            0%, 100% { opacity: 1; filter: drop-shadow(0 0 8px rgba(244, 63, 94, 0.4)); }
-            50% { opacity: 0.6; filter: drop-shadow(0 0 2px rgba(244, 63, 94, 0.1)); }
-        }
-        .animate-pulse-glow {
-            animation: pulse-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-        }
-        .sport-card-glow {
-            transition: all 0.25s ease-in-out;
-        }
-        .sport-card-glow:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 30px -10px rgba(59, 130, 246, 0.15);
-            border-color: rgba(100, 116, 139, 0.5);
-        }
-    </style>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'PingFang TC', 'Microsoft JhengHei', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
 </head>
-<body class="min-h-screen flex flex-col font-sans selection:bg-rose-500 selection:text-white">
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-rose-500/30 selection:text-rose-200 overflow-x-hidden">
 
-    <!-- 離線模式頂部橫幅 -->
-    <div id="offlineBanner" class="hidden sticky top-0 z-50 bg-amber-500/95 backdrop-blur-md text-slate-950 font-semibold px-4 py-2.5 text-sm shadow-xl transition-all">
-        <div class="max-w-7xl mx-auto flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <i class="fa-solid fa-triangle-exclamation text-base"></i>
-                <span>目前為離線檢視模式 — 系統已自動切換為本機快取賽程，連線恢復後將自動同步最新狀態。</span>
+  <!-- 頂部離線與狀態通知列 -->
+  <div id="offline-banner" class="hidden bg-amber-500/15 border-b border-amber-500/30 text-amber-300 text-xs sm:text-sm px-4 py-2 text-center font-medium">
+    📡 目前為離線檢視模式，正顯示本機快取賽程資料。
+  </div>
+
+  <!-- 頂部導覽列 (Header) -->
+  <header class="sticky top-0 z-40 bg-slate-950/85 backdrop-blur-xl border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- 品牌識別 -->
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-500/25 via-slate-900 to-amber-500/20 border border-slate-700/80 flex items-center justify-center text-2xl shadow-lg shadow-rose-500/10">
+              🏎️
             </div>
-            <button onclick="window.app.toggleSimulatedOffline(false)" class="px-2.5 py-1 rounded bg-slate-950/20 hover:bg-slate-950/30 text-xs font-bold transition">
-                恢復連線
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-100">動曆</h1>
+                <span class="text-xs font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700/70">SportCal</span>
+              </div>
+              <p class="text-xs text-slate-400 hidden sm:block">跨時區體育觀賽日曆 · 正版轉播一鍵抵達</p>
+            </div>
+          </div>
+
+          <!-- 行動端右側快速操作 -->
+          <div class="flex items-center gap-2 lg:hidden">
+            <button
+              id="btn-open-watchlist-mobile"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700/80 text-xs font-semibold text-slate-200 hover:bg-slate-800 transition"
+            >
+              ⭐ 追蹤 <span id="watchlist-count-mobile" class="px-1.5 py-0.5 rounded-md bg-rose-500/20 text-rose-300 font-mono text-[11px]">0</span>
             </button>
+          </div>
         </div>
+
+        <!-- 右側全域控制列：時區選擇、追蹤管理、通知提醒、雲端狀態 -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- 智慧時區選擇器 -->
+          <div class="relative flex-1 sm:flex-none min-w-[210px]">
+            <label for="timezone-select" class="sr-only">顯示時區</label>
+            <select
+              id="timezone-select"
+              class="w-full bg-slate-900/90 border border-slate-700/80 text-slate-100 text-xs sm:text-sm rounded-xl px-3.5 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-rose-500/50 cursor-pointer"
+            >
+              <option value="LOCAL">🌐 自動偵測裝置時區</option>
+              <option value="Asia/Taipei">🇹🇼 台灣時間 (Asia/Taipei)</option>
+              <option value="VENUE">🏟️ 賽事主場當地時間</option>
+              <option value="Asia/Tokyo">🇯🇵 東京 (Asia/Tokyo)</option>
+              <option value="Europe/London">🇬🇧 倫敦 (Europe/London)</option>
+              <option value="Europe/Paris">🇫🇷 巴黎 / 中歐 (Europe/Paris)</option>
+              <option value="America/New_York">🇺🇸 美東 (America/New_York)</option>
+              <option value="America/Los_Angeles">🇺🇸 美西 (America/Los_Angeles)</option>
+              <option value="Australia/Sydney">🇦🇺 雪梨 (Australia/Sydney)</option>
+            </select>
+          </div>
+
+          <!-- 桌面端追蹤清單按鈕 -->
+          <button
+            id="btn-open-watchlist"
+            type="button"
+            class="hidden lg:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-sm font-medium text-slate-200 transition"
+          >
+            <span>⭐ 追蹤清單</span>
+            <span id="watchlist-count" class="px-1.5 py-0.5 rounded-md bg-rose-500/20 text-rose-300 font-mono text-xs">0</span>
+          </button>
+
+          <!-- 瀏覽器賽前推播按鈕 -->
+          <button
+            id="btn-notify-permission"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-xs sm:text-sm font-medium text-slate-300 transition"
+            title="開啟開賽前 15 分鐘瀏覽器提醒"
+          >
+            <span id="notify-icon">🔔</span>
+            <span id="notify-label">開賽提醒</span>
+          </button>
+
+          <!-- 雲端同步狀態徽章 -->
+          <div
+            id="cloud-status-badge"
+            class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-900/80 border border-slate-800 text-xs text-slate-400"
+            title="雲端資料庫連線狀態"
+          >
+            <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="cloud-status-text">連線中</span>
+          </div>
+        </div>
+      </div>
     </div>
+  </header>
 
-    <!-- 全域 Toast 通知容器 -->
-    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+  <!-- 主要內容區 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-    <!-- 頂部導覽列 (Header) -->
-    <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                
-                <!-- 品牌識別 -->
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-rose-500/20 via-slate-900 to-blue-500/20 border border-slate-700/80 flex items-center justify-center text-2xl shadow-inner">
-                            🏎️
-                        </div>
-                        <div>
-                            <div class="flex items-center gap-2.5">
-                                <h1 class="text-xl sm:text-2xl font-black tracking-tight text-slate-100 flex items-center gap-1.5">
-                                    動曆 <span class="text-xs font-mono font-bold text-rose-400 bg-rose-500/10 border border-rose-500/30 px-2 py-0.5 rounded-full">SportCal</span>
-                                </h1>
-                                <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shadow-sm">
-                                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                                    即時同步
-                                </span>
-                            </div>
-                            <p class="text-xs text-slate-400 font-medium mt-0.5">跨時區頂級職業聯賽觀賽日曆 · 正版轉播一站導引</p>
-                        </div>
-                    </div>
-
-                    <!-- 行動端功能按鈕 -->
-                    <div class="flex items-center gap-2 md:hidden">
-                        <button onclick="window.app.openWatchlistModal()" class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-200 hover:border-slate-700" title="自訂追蹤清單">
-                            <i class="fa-solid fa-sliders"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- 智慧時區引擎與工具列 -->
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <!-- 時區選擇器 -->
-                    <div class="flex items-center bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2 text-xs sm:text-sm shadow-sm">
-                        <i class="fa-solid fa-earth-asia text-blue-400 mr-2"></i>
-                        <span class="text-slate-400 mr-1.5 hidden sm:inline">時區:</span>
-                        <select id="timezoneSelect" onchange="window.app.setTimezone(this.value)" class="bg-transparent text-slate-100 font-semibold focus:outline-none cursor-pointer pr-1">
-                            <option value="Asia/Taipei" class="bg-slate-900 text-slate-100">Asia/Taipei (台灣 GMT+8)</option>
-                            <option value="Asia/Seoul" class="bg-slate-900 text-slate-100">Asia/Seoul (首爾 GMT+9)</option>
-                            <option value="Asia/Tokyo" class="bg-slate-900 text-slate-100">Asia/Tokyo (東京 GMT+9)</option>
-                            <option value="Europe/London" class="bg-slate-900 text-slate-100">Europe/London (倫敦 GMT+0/+1)</option>
-                            <option value="Europe/Madrid" class="bg-slate-900 text-slate-100">Europe/Madrid (馬德里 GMT+1/+2)</option>
-                            <option value="America/New_York" class="bg-slate-900 text-slate-100">America/New_York (美東 ET)</option>
-                            <option value="America/Los_Angeles" class="bg-slate-900 text-slate-100">America/Los_Angeles (美西 PT)</option>
-                            <option value="Australia/Melbourne" class="bg-slate-900 text-slate-100">Australia/Melbourne (墨爾本)</option>
-                            <option value="UTC" class="bg-slate-900 text-slate-100">UTC (世界標準時間)</option>
-                        </select>
-                    </div>
-
-                    <!-- 切換主場當地時間顯示 -->
-                    <button id="venueTzToggleBtn" onclick="window.app.toggleVenueTimeMode()" class="px-3.5 py-2 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-slate-700 text-xs sm:text-sm text-slate-300 flex items-center gap-1.5 transition shadow-sm" title="在卡片中對照賽事當地主場時間">
-                        <i class="fa-regular fa-clock text-amber-400"></i>
-                        <span id="venueTzToggleText">主場時區對照: 開啟</span>
-                    </button>
-
-                    <!-- 自訂追蹤設定按鈕 -->
-                    <button onclick="window.app.openWatchlistModal()" class="hidden md:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs sm:text-sm font-semibold text-slate-100 transition shadow-sm">
-                        <i class="fa-solid fa-star text-amber-400"></i>
-                        <span>自訂追蹤清單</span>
-                        <span id="followedCountBadge" class="px-1.5 py-0.5 text-[11px] font-mono font-bold rounded-md bg-slate-800 text-amber-300 border border-slate-700">19</span>
-                    </button>
-
-                    <!-- 批次匯出 .ics -->
-                    <button onclick="window.app.exportFilteredICS()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-rose-500 to-rose-600 hover:from-rose-600 hover:to-rose-700 text-white text-xs sm:text-sm font-bold transition shadow-lg shadow-rose-500/25">
-                        <i class="fa-regular fa-calendar-check"></i>
-                        <span>匯出日曆 (.ics)</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </header>
-
-    <!-- 主內容區 -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-
-        <!-- 即時時鐘與個人化狀態列 -->
-        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <!-- 目前時區即時數位時鐘 -->
-            <div class="lg:col-span-4 bg-slate-900/80 backdrop-blur-md border border-slate-800 rounded-2xl p-4 sm:p-5 flex items-center justify-between shadow-lg">
-                <div>
-                    <div class="flex items-center gap-2 text-xs text-slate-400 font-medium">
-                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
-                        <span id="currentTzLabel">目前時區：Asia/Taipei</span>
-                    </div>
-                    <div id="liveClockDisplay" class="text-2xl sm:text-3xl font-mono font-extrabold text-slate-100 mt-1 tracking-tight">
-                        --:--:--
-                    </div>
-                    <div id="liveDateDisplay" class="text-xs text-slate-400 font-medium mt-0.5">
-                        載入日期中...
-                    </div>
-                </div>
-                <div class="text-right space-y-2">
-                    <button onclick="window.app.detectDeviceTimezone()" class="text-xs px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition inline-flex items-center gap-1.5 shadow-sm">
-                        <i class="fa-solid fa-location-crosshairs text-rose-400"></i>
-                        自動偵測時區
-                    </button>
-                    <div class="text-[10px] text-slate-500 font-mono">ISO-8601 UTC 零誤差</div>
-                </div>
-            </div>
-
-            <!-- 運動分類快速統計儀表板 -->
-            <div class="lg:col-span-8 bg-slate-900/80 backdrop-blur-md border border-slate-800 rounded-2xl p-4 flex flex-col justify-between shadow-lg gap-3">
-                <div id="statsGrid" class="grid grid-cols-4 sm:grid-cols-10 gap-2 w-full max-h-28 overflow-y-auto pr-1">
-                    <!-- 動態由 JS 渲染統計數字 -->
-                </div>
-
-                <!-- 賽前推播與情境模擬控制 -->
-                <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-2.5">
-                    <span class="text-[11px] text-slate-400 font-medium">支援五大歐洲聯賽、歐冠、歐國聯、美日韓台職棒與頂級跨國賽事即時追蹤</span>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="window.app.requestNotificationPermission()" id="notifyPermBtn" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition shadow-sm">
-                            <i class="fa-regular fa-bell text-amber-400"></i>
-                            <span>賽前 15 分鐘提醒</span>
-                        </button>
-                        <button onclick="window.app.openEdgeCaseModal()" class="px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition shadow-sm" title="測試邊界情境與新增賽事">
-                            <i class="fa-solid fa-flask text-emerald-400"></i>
-                            <span>情境模擬 / 新增賽事</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 控制面板：動態標籤篩選 & 檢視模式切換 -->
-        <section class="bg-slate-900/80 backdrop-blur-md border border-slate-800 rounded-2xl p-4 space-y-4 shadow-lg">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                
-                <!-- 運動類別標籤篩選 (專屬運動色彩編碼) -->
-                <div id="categoryFiltersContainer" class="flex flex-wrap items-center gap-2">
-                    <!-- 動態由 JS 渲染類別按鈕 -->
-                </div>
-
-                <!-- 檢視模式切換 (今日焦點 / 列表模式 / 月曆模式) -->
-                <div class="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800 shrink-0 self-start lg:self-auto">
-                    <button onclick="window.app.setViewMode('today')" data-view="today" class="view-mode-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-slate-800 text-white shadow">
-                        <i class="fa-solid fa-bolt text-rose-400"></i>
-                        <span>今日焦點</span>
-                    </button>
-                    <button onclick="window.app.setViewMode('agenda')" data-view="agenda" class="view-mode-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-400 hover:text-slate-200">
-                        <i class="fa-solid fa-list-ul"></i>
-                        <span>列表模式</span>
-                    </button>
-                    <button onclick="window.app.setViewMode('calendar')" data-view="calendar" class="view-mode-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-400 hover:text-slate-200">
-                        <i class="fa-regular fa-calendar-days"></i>
-                        <span>月曆模式</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- 第二排過濾器：收視管道篩選、轉播平台交集篩選、關鍵字搜尋、僅顯示追蹤清單 -->
-            <div class="pt-3 border-t border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <!-- 收視管道分類 (網路平台 / 有線電視 / MOD) -->
-                    <div class="flex items-center bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs">
-                        <i class="fa-solid fa-satellite-dish text-rose-400 mr-2"></i>
-                        <span class="text-slate-400 mr-1.5">收視管道:</span>
-                        <select id="channelTypeFilter" onchange="window.app.setChannelTypeFilter(this.value)" class="bg-transparent text-slate-200 font-semibold focus:outline-none cursor-pointer">
-                            <option value="ALL" class="bg-slate-900">全部收視管道</option>
-                            <option value="OTT" class="bg-slate-900">🌐 網路平台 (OTT 串流)</option>
-                            <option value="CABLE" class="bg-slate-900">📺 有線電視 (第四台)</option>
-                            <option value="MOD" class="bg-slate-900">📡 中華電信 MOD</option>
-                        </select>
-                    </div>
-
-                    <!-- 轉播平台篩選 -->
-                    <div class="flex items-center bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs">
-                        <i class="fa-solid fa-tv text-slate-400 mr-2"></i>
-                        <span class="text-slate-400 mr-1.5">轉播商:</span>
-                        <select id="broadcasterFilter" onchange="window.app.setBroadcasterFilter(this.value)" class="bg-transparent text-slate-200 font-semibold focus:outline-none cursor-pointer">
-                            <option value="ALL" class="bg-slate-900">所有正版轉播平台</option>
-                            <optgroup label="🌐 網路平台 (OTT)" class="bg-slate-900 text-sky-400">
-                                <option value="Hami Video" class="bg-slate-900 text-slate-100">Hami Video 運動館</option>
-                                <option value="ELTA.tv" class="bg-slate-900 text-slate-100">ELTA.tv 愛爾達網路電視</option>
-                                <option value="DAZN" class="bg-slate-900 text-slate-100">DAZN 串流平台</option>
-                                <option value="CPBL TV" class="bg-slate-900 text-slate-100">CPBL TV (中職官方)</option>
-                                <option value="F1 TV" class="bg-slate-900 text-slate-100">F1 TV Pro</option>
-                                <option value="NBA League Pass" class="bg-slate-900 text-slate-100">NBA League Pass</option>
-                                <option value="MLB.TV" class="bg-slate-900 text-slate-100">MLB.TV</option>
-                                <option value="Twitch" class="bg-slate-900 text-slate-100">Twitch 官方頻道</option>
-                                <option value="YouTube" class="bg-slate-900 text-slate-100">YouTube 官方直播</option>
-                            </optgroup>
-                            <optgroup label="📺 有線電視 (第四台)" class="bg-slate-900 text-amber-400">
-                                <option value="緯來" class="bg-slate-900 text-slate-100">緯來體育台 / 育樂台 / 精采台</option>
-                                <option value="DAZN 有線" class="bg-slate-900 text-slate-100">DAZN 1 / 2 台</option>
-                                <option value="MOMOTV" class="bg-slate-900 text-slate-100">MOMOTV (CH75)</option>
-                                <option value="華視" class="bg-slate-900 text-slate-100">華視主頻 (無線/有線)</option>
-                            </optgroup>
-                            <optgroup label="📡 中華電信 MOD" class="bg-slate-900 text-emerald-400">
-                                <option value="愛爾達體育" class="bg-slate-900 text-slate-100">愛爾達體育 1~4 台 (MOD)</option>
-                                <option value="博斯" class="bg-slate-900 text-slate-100">博斯運動/網球/高球 (MOD)</option>
-                            </optgroup>
-                        </select>
-                    </div>
-
-                    <!-- 只看我追蹤的隊伍/賽事切換 -->
-                    <label class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer select-none text-xs hover:border-slate-700 transition">
-                        <input type="checkbox" id="onlyFollowedToggle" onchange="window.app.toggleOnlyFollowed(this.checked)" class="rounded bg-slate-800 border-slate-700 text-rose-500 focus:ring-0">
-                        <span class="text-slate-200 font-semibold">僅顯示我的追蹤清單</span>
-                    </label>
-
-                    <!-- 僅看免費轉播 -->
-                    <label class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer select-none text-xs hover:border-slate-700 transition">
-                        <input type="checkbox" id="onlyFreeToggle" onchange="window.app.toggleOnlyFree(this.checked)" class="rounded bg-slate-800 border-slate-700 text-emerald-500 focus:ring-0">
-                        <span class="text-slate-200 font-semibold">包含免費轉播源</span>
-                    </label>
-                </div>
-
-                <!-- 關鍵字搜尋 -->
-                <div class="relative flex-1 sm:max-w-xs">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
-                    <input
-                        type="text"
-                        id="searchInput"
-                        oninput="window.app.setSearchQuery(this.value)"
-                        placeholder="搜尋賽事、隊伍、球員、車手或場館..."
-                        class="w-full pl-8 pr-8 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-slate-600"
-                    >
-                    <button id="clearSearchBtn" onclick="window.app.setSearchQuery('')" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 text-xs">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <!-- 檢視區域容器 -->
-        <div id="viewContainer" class="space-y-6 min-h-[420px]">
-            <!-- 由 JavaScript 動態渲染 -->
+    <!-- 儀表板摘要列 + 檢視模式切換 -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+      <!-- 檢視模式切換卡片 -->
+      <div class="lg:col-span-7 bg-slate-900/80 backdrop-blur-md border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs uppercase tracking-wider text-slate-500 font-semibold">檢視模式</span>
+            <p id="current-clock-display" class="text-xs sm:text-sm font-mono text-slate-400 mt-0.5">載入時鐘中...</p>
+          </div>
+          <!-- 搜尋框 -->
+          <div class="relative w-full sm:w-64">
+            <input
+              id="search-input"
+              type="text"
+              placeholder="搜尋賽事、球隊、轉播或 MOD..."
+              class="w-full bg-slate-950/90 border border-slate-800 rounded-xl pl-9 pr-3 py-1.5 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-rose-500/40"
+            />
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs">🔍</span>
+          </div>
         </div>
 
-        <!-- 正版轉播聲明 -->
-        <section class="bg-slate-900/50 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-slate-400">
-            <div class="flex items-start sm:items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-slate-800 flex items-center justify-center text-emerald-400 shrink-0 border border-slate-700">
-                    <i class="fa-solid fa-shield-halved"></i>
-                </div>
-                <div>
-                    <span class="font-bold text-slate-200">正版授權轉播導引聲明：</span>
-                    「動曆 (SportCal)」僅提供官方合法授權 OTT 與電視轉播商之安全外部連結，絕不提供或嵌入任何未經授權之視訊串流。
-                </div>
-            </div>
-            <div class="shrink-0 font-mono text-[11px] text-slate-500">
-                RFC 5545 Compliant · Intl Timezone Engine
-            </div>
-        </section>
-    </main>
-
-    <!-- 頁尾 -->
-    <footer class="border-t border-slate-800 bg-slate-950 py-6 mt-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-            <div class="flex items-center gap-2">
-                <span>🏎️</span>
-                <span class="font-bold text-slate-300">動曆 (SportCal)</span>
-                <span>— 跨時區專業運動迷專屬觀賽日曆</span>
-            </div>
-            <div class="font-medium text-slate-400">
-                © 2026 DoreenYYL. All rights reserved.
-            </div>
+        <!-- 三大檢視模式按鈕 -->
+        <div class="grid grid-cols-3 gap-2">
+          <button
+            data-view="today"
+            type="button"
+            class="view-tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition flex items-center justify-center gap-1.5"
+          >
+            <span>🔥</span><span>今日焦點</span>
+          </button>
+          <button
+            data-view="agenda"
+            type="button"
+            class="view-tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition flex items-center justify-center gap-1.5"
+          >
+            <span>📋</span><span>列表模式</span>
+          </button>
+          <button
+            data-view="calendar"
+            type="button"
+            class="view-tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition flex items-center justify-center gap-1.5"
+          >
+            <span>🗓️</span><span>月曆模式</span>
+          </button>
         </div>
-    </footer>
+      </div>
 
-    <!-- 模態框 1：自訂追蹤清單與個人化設定 -->
-    <div id="watchlistModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                <div class="flex items-center gap-2.5">
-                    <i class="fa-solid fa-star text-amber-400 text-lg"></i>
-                    <h2 class="text-lg font-bold text-slate-100">自訂追蹤清單與個人偏好</h2>
-                </div>
-                <button onclick="window.app.closeWatchlistModal()" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <div class="space-y-2.5">
-                <label class="text-xs font-bold uppercase tracking-wider text-slate-400">1. 關注賽事聯盟 (Followed Categories)</label>
-                <div id="modalCategoriesGrid" class="grid grid-cols-2 gap-2.5"></div>
-            </div>
-
-            <div class="space-y-2.5">
-                <label class="text-xs font-bold uppercase tracking-wider text-slate-400">2. 關注球隊 / 選手 / 車手 (Followed Teams & Athletes)</label>
-                <div id="modalTeamsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-56 overflow-y-auto pr-1"></div>
-            </div>
-
-            <div class="space-y-2">
-                <label class="text-xs font-bold uppercase tracking-wider text-slate-400">3. 賽前推播提醒時間 (Notification Lead Time)</label>
-                <select id="modalRemindMinutes" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-slate-600 font-medium">
-                    <option value="5">開賽前 5 分鐘提醒</option>
-                    <option value="15" selected>開賽前 15 分鐘提醒 (預設)</option>
-                    <option value="30">開賽前 30 分鐘提醒</option>
-                    <option value="60">開賽前 60 分鐘提醒</option>
-                </select>
-            </div>
-
-            <div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-3">
-                <span id="userUidDisplay" class="text-[11px] font-mono text-slate-500 truncate max-w-[180px]">UID: 載入中...</span>
-                <div class="flex items-center gap-2">
-                    <button onclick="window.app.closeWatchlistModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-semibold text-slate-300 transition">
-                        取消
-                    </button>
-                    <button onclick="window.app.saveWatchlistSettings()" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-xs sm:text-sm font-bold text-white transition shadow-lg shadow-rose-500/25">
-                        儲存並同步雲端
-                    </button>
-                </div>
-            </div>
+      <!-- 即時賽事統計數據卡片 -->
+      <div class="lg:col-span-5 grid grid-cols-3 gap-3">
+        <div class="bg-slate-900/80 backdrop-blur-md border border-slate-800 rounded-2xl p-4 flex flex-col justify-center">
+          <span class="text-xs text-slate-400">進行中 LIVE</span>
+          <div class="flex items-baseline gap-1.5 mt-1">
+            <span id="stat-live" class="text-2xl sm:text-3xl font-extrabold font-mono text-rose-400">0</span>
+            <span class="text-xs text-slate-500">場</span>
+          </div>
         </div>
+        <div class="bg-slate-900/80 backdrop-blur-md border border-slate-800 rounded-2xl p-4 flex flex-col justify-center">
+          <span class="text-xs text-slate-400">今日賽程</span>
+          <div class="flex items-baseline gap-1.5 mt-1">
+            <span id="stat-today" class="text-2xl sm:text-3xl font-extrabold font-mono text-amber-400">0</span>
+            <span class="text-xs text-slate-500">場</span>
+          </div>
+        </div>
+        <div class="bg-slate-900/80 backdrop-blur-md border border-slate-800 rounded-2xl p-4 flex flex-col justify-center">
+          <span class="text-xs text-slate-400">符合篩選</span>
+          <div class="flex items-baseline gap-1.5 mt-1">
+            <span id="stat-total" class="text-2xl sm:text-3xl font-extrabold font-mono text-emerald-400">0</span>
+            <span class="text-xs text-slate-500">場</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 動態篩選控制列：運動類別 + 子聯賽 + 轉播通路 + 轉播商 + 只看追蹤 -->
+    <section class="bg-slate-900/80 backdrop-blur-md border border-slate-800 rounded-2xl p-4 space-y-3">
+      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <!-- 運動類別膠囊按鈕 -->
+        <div id="category-filter-bar" class="flex flex-wrap items-center gap-2">
+          <!-- 由 JS 動態渲染 -->
+        </div>
+
+        <!-- 轉播通路、轉播商過濾 & 只看追蹤切換 -->
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <select
+            id="broadcast-type-select"
+            aria-label="篩選轉播通路類型"
+            class="bg-slate-950/90 border border-slate-800 text-slate-300 text-xs sm:text-sm rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-rose-500/40 cursor-pointer"
+          >
+            <option value="ALL">📡 全部轉播通路</option>
+            <option value="OTT">🌐 網路平台</option>
+            <option value="CABLE">📺 有線電視</option>
+            <option value="MOD">📡 MOD</option>
+          </select>
+
+          <select
+            id="broadcaster-select"
+            aria-label="篩選轉播平台"
+            class="bg-slate-950/90 border border-slate-800 text-slate-300 text-xs sm:text-sm rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-rose-500/40 cursor-pointer"
+          >
+            <option value="ALL">全部合法轉播商</option>
+          </select>
+
+          <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950/90 border border-slate-800 cursor-pointer select-none hover:border-slate-700 transition">
+            <input id="toggle-only-followed" type="checkbox" class="rounded accent-rose-500 w-4 h-4 cursor-pointer" />
+            <span class="text-xs sm:text-sm text-slate-300 font-medium">只看追蹤</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 動態細分聯賽篩選列 (當選擇棒球、歐洲足球或 LoL 時顯示) -->
+      <div id="subleague-filter-bar" class="hidden pt-2.5 border-t border-slate-800/80 flex flex-wrap items-center gap-2">
+        <!-- 由 JS 動態渲染 -->
+      </div>
+    </section>
+
+    <!-- 賽事主要顯示容器 -->
+    <section id="events-container" class="space-y-6">
+      <!-- 由 JS 動態渲染 今日焦點 / 列表模式 / 月曆模式 -->
+    </section>
+  </main>
+
+  <!-- 頁尾版權宣告 -->
+  <footer class="border-t border-slate-800/80 bg-slate-950/90 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div class="flex items-center gap-2">
+        <span>🏎️ 動曆 (SportCal)</span>
+        <span>·</span>
+        <span>僅提供正版授權轉播導引，不提供任何未授權串流</span>
+      </div>
+      <div>© 2026 DoreenYYL. All rights reserved.</div>
     </div>
+  </footer>
 
-    <!-- 模態框 2：Gemini AI 深度賽前情報 -->
-    <div id="geminiModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                <div class="flex items-center gap-2.5">
-                    <span class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-500 to-rose-500 flex items-center justify-center text-white text-sm shadow">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    </span>
-                    <div>
-                        <h2 id="geminiModalTitle" class="text-base sm:text-lg font-bold text-slate-100">Gemini AI 賽事情報與天氣分析</h2>
-                        <p class="text-xs text-slate-400">即時氣象預測、交通指南與觀賽戰術焦點</p>
-                    </div>
-                </div>
-                <button onclick="window.app.closeGeminiModal()" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <div id="geminiModalContent" class="space-y-4 text-sm text-slate-200 leading-relaxed"></div>
-
-            <div class="pt-3 border-t border-slate-800 flex items-center justify-between">
-                <span class="text-[11px] font-mono text-slate-500">Powered by Gemini API · Real-time Sports Briefing</span>
-                <button onclick="window.app.closeGeminiModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition">
-                    關閉視窗
-                </button>
-            </div>
+  <!-- 自訂追蹤清單彈窗 (Watchlist Modal) -->
+  <div id="watchlist-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700/80 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-100">⭐ 自訂追蹤清單</h2>
+          <p class="text-xs text-slate-400 mt-0.5">勾選關注的運動類別、子聯賽、球隊或選手，設定將自動同步至雲端。</p>
         </div>
+        <button id="btn-close-watchlist" type="button" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition">✕</button>
+      </div>
+
+      <div id="watchlist-modal-body" class="p-5 overflow-y-auto space-y-5">
+        <!-- 由 JS 動態渲染 -->
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-800 bg-slate-950/50 flex items-center justify-between gap-3">
+        <button id="btn-clear-watchlist" type="button" class="text-xs text-slate-400 hover:text-rose-400 transition">清除全部追蹤</button>
+        <button id="btn-save-watchlist" type="button" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-sm font-semibold transition shadow-lg shadow-rose-500/20">
+          完成並套用
+        </button>
+      </div>
     </div>
+  </div>
 
-    <!-- 模態框 3：邊界情境模擬與新增賽事 -->
-    <div id="edgeCaseModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                <div class="flex items-center gap-2.5">
-                    <i class="fa-solid fa-flask text-emerald-400 text-lg"></i>
-                    <div>
-                        <h2 class="text-lg font-bold text-slate-100">邊界情境模擬 & 快速新增賽事</h2>
-                        <p class="text-xs text-slate-400">驗證因雨延賽 (POSTPONED)、離線檢視與推播提醒</p>
-                    </div>
-                </div>
-                <button onclick="window.app.closeEdgeCaseModal()" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
+  <!-- Toast 通知容器 (取代原生 alert) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-            <div class="space-y-2.5">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">A. 邊界情境即時驗證</h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <button onclick="window.app.simulateRainDelay()" class="p-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-left transition">
-                        <div class="text-xs font-bold text-red-400 flex items-center gap-1.5">
-                            <i class="fa-solid fa-cloud-showers-heavy"></i>
-                            切換「因雨延賽 (POSTPONED)」
-                        </div>
-                        <p class="text-[11px] text-slate-400 mt-1">將賽事標記為延賽，顯示鮮紅徽章並鎖定日曆匯出。</p>
-                    </button>
+  <!-- 核心應用程式邏輯 (Firebase SDK + 智慧時區引擎 + 檢視渲染 + ICS + AI 情報) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAnalytics, isSupported as isAnalyticsSupported } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      collection,
+      onSnapshot,
+      enableIndexedDbPersistence
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-                    <button onclick="window.app.toggleSimulatedOffline()" class="p-3 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-left transition">
-                        <div class="text-xs font-bold text-amber-400 flex items-center gap-1.5">
-                            <i class="fa-solid fa-wifi"></i>
-                            切換「離線檢視模式 (Offline)」
-                        </div>
-                        <p class="text-[11px] text-slate-400 mt-1">模擬網路中斷，自動讀取本地快取並彈出頂部提示。</p>
-                    </button>
+    /* ============================================================================
+       1. Firebase SDK 設定與初始化 (已更新為 dongli-sports 專案設定)
+       ============================================================================ */
+    const firebaseConfig = {
+      apiKey: "AIzaSyBfEQIggzC77BsS-IAUrEzuvQC8vkUIG0Y",
+      authDomain: "dongli-sports.firebaseapp.com",
+      projectId: "dongli-sports",
+      storageBucket: "dongli-sports.firebasestorage.app",
+      messagingSenderId: "136404364866",
+      appId: "1:136404364866:web:ef027875b75356d04b07db",
+      measurementId: "G-0L3SJ52X4S"
+    };
 
-                    <button onclick="window.app.triggerTestPreMatchNotification()" class="p-3 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 text-left transition sm:col-span-2">
-                        <div class="text-xs font-bold text-blue-400 flex items-center gap-1.5">
-                            <i class="fa-solid fa-bell"></i>
-                            立即測試「開賽前 15 分鐘客製化推播提醒」
-                        </div>
-                        <p class="text-[11px] text-slate-400 mt-1">觸發 Web Notifications API 與站內提醒，附轉播商直達連結。</p>
-                    </button>
-                </div>
-            </div>
+    const appId = typeof __app_id !== 'undefined' ? __app_id : firebaseConfig.projectId;
+    const geminiApiKey = ""; // 環境若提供 Gemini API Key 可填入；未提供時自動啟用離線智慧摘要備援
 
-            <form onsubmit="window.app.handleAddCustomEvent(event)" class="space-y-3 pt-3 border-t border-slate-800">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">B. 新增賽事至資料庫</h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="text-xs text-slate-400 block mb-1 font-semibold">運動類別</label>
-                        <select id="newEventCategory" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 font-medium">
-                            <option value="F1">F1 / 賽車</option>
-                            <option value="MotoGP">MotoGP / 摩托車</option>
-                            <option value="NBA">NBA / 美國職籃</option>
-                            <option value="TWBasket">TWBasket / 台灣職籃</option>
-                            <option value="MLB">MLB / 美國職棒</option>
-                            <option value="CPBL">CPBL / 中華職棒</option>
-                            <option value="NPB">NPB / 日本職棒</option>
-                            <option value="KBO">KBO / 韓國職棒</option>
-                            <option value="EPL">EPL / 英超足球</option>
-                            <option value="Ligue1">Ligue 1 / 法甲足球</option>
-                            <option value="SerieA">Serie A / 義甲足球</option>
-                            <option value="LaLiga">La Liga / 西甲足球</option>
-                            <option value="Bundesliga">Bundesliga / 德甲足球</option>
-                            <option value="UCL">UCL / 歐洲冠軍聯賽</option>
-                            <option value="UNL">UNL / 歐洲國家聯賽</option>
-                            <option value="TableTennis">TableTennis / 桌球</option>
-                            <option value="Tennis">Tennis / 網球</option>
-                            <option value="Badminton">Badminton / 羽球</option>
-                            <option value="Volleyball">Volleyball / 排球</option>
-                            <option value="Golf">Golf / 高爾夫</option>
-                            <option value="UFC">UFC / 格鬥</option>
-                            <option value="LoL">LoL / 電競</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="text-xs text-slate-400 block mb-1 font-semibold">賽事名稱</label>
-                        <input id="newEventTitle" type="text" required placeholder="例如：曼聯 vs 利物浦" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 font-medium">
-                    </div>
-                    <div>
-                        <label class="text-xs text-slate-400 block mb-1 font-semibold">場館 / 地點</label>
-                        <input id="newEventVenue" type="text" required placeholder="例如：Old Trafford, Manchester" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 font-medium">
-                    </div>
-                    <div>
-                        <label class="text-xs text-slate-400 block mb-1 font-semibold">開賽時間 (您的目前時區)</label>
-                        <input id="newEventStart" type="datetime-local" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 font-medium">
-                    </div>
-                </div>
-                <div class="flex justify-end gap-2 pt-2">
-                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-xs font-bold text-slate-950 transition shadow-lg">
-                        <i class="fa-solid fa-plus mr-1"></i>新增賽事並同步
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
+    let firebaseApp = null;
+    let analytics = null;
+    let auth = null;
+    let db = null;
+    let currentUser = null;
+    let unsubscribeEvents = null;
 
-    <!-- Firebase 與應用程式核心邏輯 -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    /* ============================================================================
+       2. 運動類別、子聯賽與轉播通路設定
+       ============================================================================ */
+    const CATEGORY_META = {
+      F1: {
+        label: 'F1 賽車',
+        icon: '🏎️',
+        accentHex: '#f43f5e',
+        barClass: 'bg-rose-500',
+        badgeClass: 'bg-rose-500/15 text-rose-400 border-rose-500/30',
+        activeBtnClass: 'bg-rose-500/20 text-rose-300 border-rose-500/50',
+        dotClass: 'bg-rose-500',
+        leagues: ['F1'],
+      },
+      NBA: {
+        label: 'NBA 籃球',
+        icon: '🏀',
+        accentHex: '#f59e0b',
+        barClass: 'bg-amber-500',
+        badgeClass: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
+        activeBtnClass: 'bg-amber-500/20 text-amber-300 border-amber-500/50',
+        dotClass: 'bg-amber-500',
+        leagues: ['NBA'],
+      },
+      Baseball: {
+        label: '棒球',
+        icon: '⚾',
+        accentHex: '#3b82f6',
+        barClass: 'bg-blue-500',
+        badgeClass: 'bg-blue-500/15 text-blue-400 border-blue-500/30',
+        activeBtnClass: 'bg-blue-500/20 text-blue-300 border-blue-500/50',
+        dotClass: 'bg-blue-500',
+        leagues: ['MLB', '中華職棒', '日本職棒', '韓國職棒'],
+      },
+      Football: {
+        label: '歐洲足球',
+        icon: '⚽',
+        accentHex: '#10b981',
+        barClass: 'bg-emerald-500',
+        badgeClass: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+        activeBtnClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50',
+        dotClass: 'bg-emerald-500',
+        leagues: ['英超', '西甲', '德甲', '義甲', '法甲', '歐冠'],
+      },
+      TableTennis: {
+        label: '桌球',
+        icon: '🏓',
+        accentHex: '#06b6d4',
+        barClass: 'bg-cyan-500',
+        badgeClass: 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30',
+        activeBtnClass: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/50',
+        dotClass: 'bg-cyan-500',
+        leagues: ['WTT 冠軍賽', 'WTT 大滿貫'],
+      },
+      Tennis: {
+        label: '網球',
+        icon: '🎾',
+        accentHex: '#84cc16',
+        barClass: 'bg-lime-500',
+        badgeClass: 'bg-lime-500/15 text-lime-400 border-lime-500/30',
+        activeBtnClass: 'bg-lime-500/20 text-lime-300 border-lime-500/50',
+        dotClass: 'bg-lime-500',
+        leagues: ['ATP 巡迴賽', 'WTA 巡迴賽'],
+      },
+      Badminton: {
+        label: '羽球',
+        icon: '🏸',
+        accentHex: '#14b8a6',
+        barClass: 'bg-teal-500',
+        badgeClass: 'bg-teal-500/15 text-teal-400 border-teal-500/30',
+        activeBtnClass: 'bg-teal-500/20 text-teal-300 border-teal-500/50',
+        dotClass: 'bg-teal-500',
+        leagues: ['BWF 世界巡迴賽'],
+      },
+      LoL: {
+        label: 'LoL Esports',
+        icon: '🎮',
+        accentHex: '#a855f7',
+        barClass: 'bg-purple-500',
+        badgeClass: 'bg-purple-500/15 text-purple-400 border-purple-500/30',
+        activeBtnClass: 'bg-purple-500/20 text-purple-300 border-purple-500/50',
+        dotClass: 'bg-purple-500',
+        leagues: ['LCK', 'LPL', 'LCP', '國際大賽'],
+      },
+    };
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyBfEQIggzC77BsS-IAUrEzuvQC8vkUIG0Y",
-            authDomain: "dongli-sports.firebaseapp.com",
-            projectId: "dongli-sports",
-            storageBucket: "dongli-sports.firebasestorage.app",
-            messagingSenderId: "136404364866",
-            appId: "1:136404364866:web:ef027875b75356d04b07db",
-            measurementId: "G-0L3SJ52X4S"
-        };
+    const BROADCAST_TYPE_META = {
+      OTT: {
+        label: '網路平台',
+        icon: '🌐',
+        badgeClass: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+      },
+      CABLE: {
+        label: '有線電視',
+        icon: '📺',
+        badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+      },
+      MOD: {
+        label: 'MOD',
+        icon: '📡',
+        badgeClass: 'bg-violet-500/15 text-violet-300 border-violet-500/30',
+      },
+    };
 
-        const CATEGORY_CONFIG = {
-            F1: { label: "F1", fullName: "F1 賽車", emoji: "🏎️", badgeText: "text-rose-400", dotClass: "bg-rose-500" },
-            MotoGP: { label: "MotoGP", fullName: "MotoGP 摩托車", emoji: "🏍️", badgeText: "text-red-400", dotClass: "bg-red-500" },
-            NBA: { label: "NBA", fullName: "NBA 籃球", emoji: "🏀", badgeText: "text-amber-400", dotClass: "bg-amber-500" },
-            TWBasket: { label: "台灣職籃", fullName: "台灣職籃 TPBL/PLG", emoji: "🏀", badgeText: "text-yellow-400", dotClass: "bg-yellow-500" },
-            MLB: { label: "MLB", fullName: "MLB 棒球", emoji: "⚾", badgeText: "text-blue-400", dotClass: "bg-blue-500" },
-            CPBL: { label: "CPBL", fullName: "CPBL 中華職棒", emoji: "⚾", badgeText: "text-purple-400", dotClass: "bg-purple-500" },
-            NPB: { label: "NPB 日職", fullName: "NPB 日本職棒", emoji: "⚾", badgeText: "text-orange-400", dotClass: "bg-orange-500" },
-            KBO: { label: "KBO 韓職", fullName: "KBO 韓國職棒", emoji: "⚾", badgeText: "text-fuchsia-400", dotClass: "bg-fuchsia-500" },
-            EPL: { label: "英超", fullName: "英格蘭超級聯賽 (EPL)", emoji: "⚽", badgeText: "text-sky-400", dotClass: "bg-sky-400" },
-            Ligue1: { label: "法甲", fullName: "法國甲級足球聯賽 (Ligue 1)", emoji: "⚽", badgeText: "text-amber-400", dotClass: "bg-amber-400" },
-            SerieA: { label: "義甲", fullName: "義大利甲級足球聯賽 (Serie A)", emoji: "⚽", badgeText: "text-blue-400", dotClass: "bg-blue-400" },
-            LaLiga: { label: "西甲", fullName: "西班牙甲級足球聯賽 (La Liga)", emoji: "⚽", badgeText: "text-red-400", dotClass: "bg-red-400" },
-            Bundesliga: { label: "德甲", fullName: "德國甲級足球聯賽 (Bundesliga)", emoji: "⚽", badgeText: "text-green-400", dotClass: "bg-green-400" },
-            UCL: { label: "歐冠", fullName: "歐洲冠軍聯賽 (UEFA Champions League)", emoji: "⚽", badgeText: "text-indigo-400", dotClass: "bg-indigo-400" },
-            UNL: { label: "歐國聯", fullName: "歐洲國家聯賽 (UEFA Nations League)", emoji: "⚽", badgeText: "text-teal-400", dotClass: "bg-teal-400" },
-            TableTennis: { label: "WTT 桌球", fullName: "桌球 WTT", emoji: "🏓", badgeText: "text-cyan-400", dotClass: "bg-cyan-500" },
-            Tennis: { label: "網球", fullName: "網球 ATP/WTA", emoji: "🎾", badgeText: "text-lime-400", dotClass: "bg-lime-500" },
-            Badminton: { label: "BWF 羽球", fullName: "羽球 BWF", emoji: "🏸", badgeText: "text-sky-300", dotClass: "bg-sky-500" },
-            Volleyball: { label: "排球", fullName: "排球 TPVL/VNL", emoji: "🏐", badgeText: "text-pink-400", dotClass: "bg-pink-500" },
-            Golf: { label: "高爾夫", fullName: "高爾夫 PGA/LPGA", emoji: "⛳", badgeText: "text-teal-400", dotClass: "bg-teal-500" },
-            UFC: { label: "UFC 格鬥", fullName: "格鬥 UFC/拳擊", emoji: "🥊", badgeText: "text-violet-400", dotClass: "bg-violet-500" },
-            LoL: { label: "LoL 電競", fullName: "LoL Esports 電競", emoji: "🎮", badgeText: "text-indigo-400", dotClass: "bg-indigo-500" }
-        };
+    const BROADCAST_TYPE_ORDER = ['OTT', 'CABLE', 'MOD'];
 
-        const AVAILABLE_TEAMS = [
-            { id: "Ferrari", name: "Scuderia Ferrari", category: "F1" },
-            { id: "Red Bull", name: "Red Bull Racing", category: "F1" },
-            { id: "Lakers", name: "LA Lakers 湖人", category: "NBA" },
-            { id: "Warriors", name: "GS Warriors 勇士", category: "NBA" },
-            { id: "新北國王", name: "新北國王 Kings", category: "TWBasket" },
-            { id: "Dodgers", name: "LA Dodgers 道奇", category: "MLB" },
-            { id: "Yankees", name: "NY Yankees 洋基", category: "MLB" },
-            { id: "中信兄弟", name: "中信兄弟 Brothers", category: "CPBL" },
-            { id: "統一獅", name: "統一7-ELEVEn獅", category: "CPBL" },
-            { id: "樂天桃猿", name: "樂天桃猿 Monkeys", category: "CPBL" },
-            { id: "日本火腿鬥士", name: "北海道日本火腿鬥士", category: "NPB" },
-            { id: "韓華鷹", name: "韓華鷹", category: "KBO" },
-            { id: "Arsenal", name: "Arsenal 兵工廠 (英超)", category: "EPL" },
-            { id: "Man City", name: "Man City 曼城 (英超)", category: "EPL" },
-            { id: "Liverpool", name: "Liverpool 利物浦 (英超)", category: "EPL" },
-            { id: "PSG", name: "Paris Saint-Germain 巴黎聖日耳曼 (法甲/歐冠)", category: "Ligue1" },
-            { id: "Inter Milan", name: "Inter Milan 國際米蘭 (義甲/歐冠)", category: "SerieA" },
-            { id: "Real Madrid", name: "Real Madrid 皇家馬德里 (西甲/歐冠)", category: "LaLiga" },
-            { id: "Barcelona", name: "FC Barcelona 巴塞隆納 (西甲)", category: "LaLiga" },
-            { id: "Bayern Munich", name: "Bayern Munich 拜仁慕尼黑 (德甲/歐冠)", category: "Bundesliga" },
-            { id: "Real Madrid UCL", name: "Real Madrid (歐冠衛冕軍)", category: "UCL" },
-            { id: "Spain National Team", name: "西班牙國家隊 (歐國聯)", category: "UNL" },
-            { id: "林昀儒", name: "林昀儒", category: "TableTennis" },
-            { id: "戴資穎", name: "戴資穎", category: "Badminton" },
-            { id: "T1", name: "T1 (Faker)", category: "LoL" },
-            { id: "Gen.G", name: "Gen.G Esports", category: "LoL" }
-        ];
+    const AVAILABLE_LEAGUES = [
+      'F1', 'NBA',
+      'MLB', '中華職棒', '日本職棒', '韓國職棒',
+      '英超', '西甲', '德甲', '義甲', '法甲', '歐冠',
+      'WTT 冠軍賽', 'ATP 巡迴賽', 'BWF 世界巡迴賽',
+      'LCK', 'LPL', 'LCP'
+    ];
 
-        function createDynamicSeedEvents() {
-            const now = new Date();
-            const offsetHours = (h, m = 0) => {
-                const d = new Date(now.getTime() + h * 3600 * 1000 + m * 60 * 1000);
-                d.setUTCSeconds(0, 0);
-                return d.toISOString();
-            };
-            const offsetDaysAtUTC = (daysOffset, utcHour, utcMinute = 0) => {
-                const d = new Date(Date.UTC(
-                    now.getUTCFullYear(),
-                    now.getUTCMonth(),
-                    now.getUTCDate() + daysOffset,
-                    utcHour,
-                    utcMinute,
-                    0
-                ));
-                return d.toISOString();
-            };
+    const AVAILABLE_TEAMS = [
+      'Ferrari', 'Red Bull', 'McLaren',
+      'Lakers', 'Warriors',
+      'Dodgers', 'Yankees', '中信兄弟', '統一獅', '讀賣巨人', '阪神虎', '起亞虎', 'LG Twins',
+      'Real Madrid', 'Barcelona', 'Man City', 'Liverpool', 'Bayern', 'Dortmund', 'Inter Milan', 'AC Milan', 'PSG',
+      '林昀儒', '張本智和', 'Alcaraz', 'Sinner', '周天成', '戴資穎',
+      'T1', 'Gen.G', 'CFO', 'PSG Talon'
+    ];
 
-            return [
-                {
-                    eventId: "f1_2026_aus_gp",
-                    category: "F1",
-                    title: "2026 澳洲大獎賽 - 正賽 (Australian GP)",
-                    venue: "Albert Park Circuit, Melbourne",
-                    venueTimezone: "Australia/Melbourne",
-                    startTimeUTC: offsetHours(2, 45),
-                    endTimeUTC: offsetHours(4, 45),
-                    homeTeam: "Ferrari",
-                    awayTeam: "McLaren",
-                    status: "SCHEDULED",
-                    broadcasters: [
-                        { name: "ELTA.tv (MAX 1)", type: "OTT", url: "https://eltaott.tv/", isFree: false },
-                        { name: "Hami Video 運動館", type: "OTT", url: "https://hamivideo.hinet.net/", isFree: false },
-                        { name: "F1 TV Pro", type: "OTT", url: "https://f1tv.formula1.com/", isFree: false },
-                        { name: "愛爾達體育 1 台 (CH200)", type: "MOD", url: "https://mod.cht.com.tw/", isFree: false },
-                        { name: "緯來體育台", type: "CABLE", url: "https://sport.vl.com.tw/", isFree: false }
-                    ],
-                    weatherSummary: "晴午後多雲，賽道溫度 31°C，降雨機率 15%",
-                    transportGuide: "墨爾本輕軌 Tram Route 96 直達 Gate 1 & 2。",
-                    metadata: { round: 1, season: 2026 },
-                    updatedAt: now.toISOString()
-                },
-                {
-                    eventId: "nba_2026_lal_gsw",
-                    category: "NBA",
-                    title: "洛杉磯湖人 vs 金州勇士",
-                    venue: "Crypto.com Arena, Los Angeles",
-                    venueTimezone: "America/Los_Angeles",
-                    startTimeUTC: offsetHours(-0.8),
-                    endTimeUTC: offsetHours(1.7),
-                    homeTeam: "Lakers",
-                    awayTeam: "Warriors",
-                    status: "LIVE",
-                    broadcasters: [
-                        { name: "NBA League Pass", type: "OTT", url: "https://www.nba.com/watch/league-pass-stream", isFree: false },
-                        { name: "Hami Video 運動館", type: "OTT", url: "https://hamivideo.hinet.net/", isFree: false },
-                        { name: "緯來體育台 (CH72)", type: "CABLE", url: "https://sport.vl.com.tw/", isFree: false }
-                    ],
-                    weatherSummary: "室內空調場館 (21°C)，洛杉磯市區晴朗",
-                    transportGuide: "搭乘 LA Metro A/E 線至 Pico Station 步行 3 分鐘。",
-                    metadata: { round: "Regular Season", season: 2026 },
-                    updatedAt: now.toISOString()
-                },
-                {
-                    eventId: "epl_2026_liv_mci",
-                    category: "EPL",
-                    title: "英超焦點大戰：利物浦 vs 曼城 (Liverpool vs Man City)",
-                    venue: "Anfield, Liverpool",
-                    venueTimezone: "Europe/London",
-                    startTimeUTC: offsetHours(4, 0),
-                    endTimeUTC: offsetHours(6, 0),
-                    homeTeam: "Liverpool",
-                    awayTeam: "Man City",
-                    status: "SCHEDULED",
-                    broadcasters: [
-                        { name: "ELTA.tv 線上看", type: "OTT", url: "https://eltaott.tv/", isFree: false },
-                        { name: "Hami Video 運動館", type: "OTT", url: "https://hamivideo.hinet.net/", isFree: false },
-                        { name: "愛爾達體育 1 台 (CH200)", type: "MOD", url: "https://mod.cht.com.tw/", isFree: false }
-                    ],
-                    weatherSummary: "利物浦陰天微風 12°C，降雨機率 25%",
-                    transportGuide: "自 Liverpool Lime Street 車站搭乘 917 號賽事快線巴士直達。",
-                    metadata: { round: "Matchweek", season: 2026 },
-                    updatedAt: now.toISOString()
-                },
-                {
-                    eventId: "ucl_2026_real_bayern",
-                    category: "UCL",
-                    title: "歐冠八強淘汰賽：皇家馬德里 vs 拜仁慕尼黑 (UCL Quarter-Final)",
-                    venue: "Santiago Bernabéu, Madrid",
-                    venueTimezone: "Europe/Madrid",
-                    startTimeUTC: offsetDaysAtUTC(1, 20, 0),
-                    endTimeUTC: offsetDaysAtUTC(1, 22, 0),
-                    homeTeam: "Real Madrid",
-                    awayTeam: "Bayern Munich",
-                    status: "SCHEDULED",
-                    broadcasters: [
-                        { name: "ELTA.tv (MAX 1)", type: "OTT", url: "https://eltaott.tv/", isFree: false },
-                        { name: "Hami Video 運動館", type: "OTT", url: "https://hamivideo.hinet.net/", isFree: false },
-                        { name: "愛爾達體育 1 台 (CH200)", type: "MOD", url: "https://mod.cht.com.tw/", isFree: false }
-                    ],
-                    weatherSummary: "馬德里夜間舒適 18°C，伯納烏球場頂棚全開",
-                    transportGuide: "馬德里地鐵 10 號線 Santiago Bernabéu 站。",
-                    metadata: { round: "Quarter-Finals", season: 2026 },
-                    updatedAt: now.toISOString()
-                },
-                {
-                    eventId: "unl_2026_spain_italy",
-                    category: "UNL",
-                    title: "歐洲國家聯賽級別 A 焦點戰：西班牙 vs 義大利 (UEFA Nations League)",
-                    venue: "Wanda Metropolitano, Madrid",
-                    venueTimezone: "Europe/Madrid",
-                    startTimeUTC: offsetDaysAtUTC(3, 19, 45),
-                    endTimeUTC: offsetDaysAtUTC(3, 21, 45),
-                    homeTeam: "Spain National Team",
-                    awayTeam: "Inter Milan",
-                    status: "SCHEDULED",
-                    broadcasters: [
-                        { name: "ELTA.tv 線上看", type: "OTT", url: "https://eltaott.tv/", isFree: false },
-                        { name: "愛爾達體育 2 台 (CH201)", type: "MOD", url: "https://mod.cht.com.tw/", isFree: false }
-                    ],
-                    weatherSummary: "馬德里晴朗 24°C",
-                    transportGuide: "地鐵 7 號線 Estadio Metropolitano 站。",
-                    metadata: { round: "League A Group", season: 2026 },
-                    updatedAt: now.toISOString()
-                },
-                {
-                    eventId: "laliga_2026_rma_barca",
-                    category: "LaLiga",
-                    title: "西甲國家德比：皇家馬德里 vs 巴塞隆納 (El Clásico)",
-                    venue: "Santiago Bernabéu, Madrid",
-                    venueTimezone: "Europe/Madrid",
-                    startTimeUTC: offsetDaysAtUTC(2, 19, 0),
-                    endTimeUTC: offsetDaysAtUTC(2, 21, 0),
-                    homeTeam: "Real Madrid",
-                    awayTeam: "Barcelona",
-                    status: "SCHEDULED",
-                    broadcasters: [
-                        { name: "ELTA.tv (MAX 1)", type: "OTT", url: "https://eltaott.tv/", isFree: false },
-                        { name: "Hami Video 運動館", type: "OTT", url: "https://hamivideo.hinet.net/", isFree: false },
-                        { name: "愛爾達體育 2 台 (CH201)", type: "MOD", url: "https://mod.cht.com.tw/", isFree: false }
-                    ],
-                    weatherSummary: "馬德里晴朗舒適 22°C",
-                    transportGuide: "馬德里地鐵 10 號線至 Santiago Bernabéu 站。",
-                    metadata: { round: "La Liga Matchday", season: 2026 },
-                    updatedAt: now.toISOString()
-                },
-                {
-                    eventId: "seriea_2026_inter_milan",
-                    category: "SerieA",
-                    title: "義甲焦點戰：國際米蘭 vs 祖雲達斯",
-                    venue: "San Siro, Milan",
-                    venueTimezone: "Europe/Madrid",
-                    startTimeUTC: offsetDaysAtUTC(3, 18, 45),
-                    endTimeUTC: offsetDaysAtUTC(3, 20, 45),
-                    homeTeam: "Inter Milan",
-                    awayTeam: "Juventus",
-                    status: "SCHEDULED",
-                    broadcasters: [
-                        { name: "ELTA.tv 線上看", type: "OTT", url: "https://eltaott.tv/", isFree: false },
-                        { name: "愛爾達體育 2 台 (CH201)", type: "MOD", url: "https://mod.cht.com.tw/", isFree: false }
-                    ],
-                    weatherSummary: "米蘭多雲 15°C",
-                    transportGuide: "搭乘地鐵 M5 線至 San Siro Stadio 站。",
-                    metadata: { round: "Serie A", season: 2026 },
-                    updatedAt: now.toISOString()
-                },
-                {
-                    eventId: "bundesliga_2026_bayern",
-                    category: "Bundesliga",
-                    title: "德甲焦點戰：拜仁慕尼黑 vs 多特蒙德",
-                    venue: "Allianz Arena, Munich",
-                    venueTimezone: "Europe/Madrid",
-                    startTimeUTC: offsetDaysAtUTC(1, 13, 30),
-                    endTimeUTC: offsetDaysAtUTC(1, 15, 30),
-                    homeTeam: "Bayern Munich",
-                    awayTeam: "Dortmund",
-                    status: "SCHEDULED",
-                    broadcasters: [
-                        { name: "ELTA.tv 線上看", type: "OTT", url: "https://eltaott.tv/", isFree: false },
-                        { name: "愛爾達體育 3 台 (CH202)", type: "MOD", url: "https://mod.cht.com.tw/", isFree: false }
-                    ],
-                    weatherSummary: "慕尼黑微涼 11°C",
-                    transportGuide: "搭乘地鐵 U6 線至 Fröttmaning 站。",
-                    metadata: { round: "Bundesliga", season: 2026 },
-                    updatedAt: now.toISOString()
-                },
-                {
-                    eventId: "ligue1_2026_psg",
-                    category: "Ligue1",
-                    title: "法甲焦點戰：巴黎聖日耳曼 vs 馬賽",
-                    venue: "Parc des Princes, Paris",
-                    venueTimezone: "Europe/Madrid",
-                    startTimeUTC: offsetDaysAtUTC(4, 19, 0),
-                    endTimeUTC: offsetDaysAtUTC(4, 21, 0),
-                    homeTeam: "PSG",
-                    awayTeam: "Marseille",
-                    status: "SCHEDULED",
-                    broadcasters: [
-                        { name: "ELTA.tv 線上看", type: "OTT", url: "https://eltaott.tv/", isFree: false },
-                        { name: "愛爾達體育 1 台 (CH200)", type: "MOD", url: "https://mod.cht.com.tw/", isFree: false }
-                    ],
-                    weatherSummary: "巴黎晴朗 17°C",
-                    transportGuide: "搭乘地鐵 9 號線至 Porte de Saint-Cloud 站。",
-                    metadata: { round: "Ligue 1", season: 2026 },
-                    updatedAt: now.toISOString()
-                },
-                {
-                    eventId: "cpbl_2026_brothers_lions",
-                    category: "CPBL",
-                    title: "中華職棒傳統一戰：中信兄弟 vs 統一7-ELEVEn獅",
-                    venue: "臺北大巨蛋 (Taipei Dome), 台北",
-                    venueTimezone: "Asia/Taipei",
-                    startTimeUTC: offsetHours(1, 30),
-                    endTimeUTC: offsetHours(4, 45),
-                    homeTeam: "中信兄弟",
-                    awayTeam: "統一獅",
-                    status: "SCHEDULED",
-                    broadcasters: [
-                        { name: "CPBL TV", type: "OTT", url: "https://www.cpbltv.com/", isFree: false },
-                        { name: "Hami Video CPBL館", type: "OTT", url: "https://hamivideo.hinet.net/", isFree: false },
-                        { name: "DAZN OTT", type: "OTT", url: "https://www.dazn.com/", isFree: false },
-                        { name: "緯來體育台 (CH72)", type: "CABLE", url: "https://sport.vl.com.tw/", isFree: false }
-                    ],
-                    weatherSummary: "室內恆溫巨蛋場館（23°C，不受降雨影響）",
-                    transportGuide: "台北捷運板南線「國父紀念館站」4/5號出口直達。",
-                    metadata: { round: "例行賽", season: 2026 },
-                    updatedAt: now.toISOString()
-                },
-                {
-                    eventId: "mlb_2026_lad_nyy",
-                    category: "MLB",
-                    title: "洛杉磯道奇 vs 紐約洋基",
-                    venue: "Dodger Stadium, Los Angeles",
-                    venueTimezone: "America/Los_Angeles",
-                    startTimeUTC: offsetHours(5, 15),
-                    endTimeUTC: offsetHours(8, 15),
-                    homeTeam: "Dodgers",
-                    awayTeam: "Yankees",
-                    status: "SCHEDULED",
-                    broadcasters: [
-                        { name: "MLB.TV", type: "OTT", url: "https://www.mlb.com/tv", isFree: false },
-                        { name: "Hami Video 運動館", type: "OTT", url: "https://hamivideo.hinet.net/", isFree: false },
-                        { name: "緯來體育台 (CH72)", type: "CABLE", url: "https://sport.vl.com.tw/", isFree: false },
-                        { name: "華視主頻 (無線/有線)", type: "CABLE", url: "https://www.cts.com.tw/", isFree: true }
-                    ],
-                    weatherSummary: "夜間微風 18°C，濕度 52%",
-                    transportGuide: "Union Station 提供免費接駁專車。",
-                    metadata: { round: "Series Game 1", season: 2026 },
-                    updatedAt: now.toISOString()
-                },
-                {
-                    eventId: "kbo_2026_hanwha",
-                    category: "KBO",
-                    title: "韓國職棒 KBO：韓華鷹 vs 起亞虎",
-                    venue: "大田韓華生命棒球場, 大田",
-                    venueTimezone: "Asia/Seoul",
-                    startTimeUTC: offsetHours(1, 0),
-                    endTimeUTC: offsetHours(4, 0),
-                    homeTeam: "韓華鷹",
-                    awayTeam: "起亞虎",
-                    status: "SCHEDULED",
-                    broadcasters: [
-                        { name: "DAZN OTT (免費直播)", type: "OTT", url: "https://www.dazn.com/", isFree: true },
-                        { name: "SOOP KBO 官方頻道", type: "OTT", url: "https://www.sooplive.com/", isFree: true },
-                        { name: "DAZN 有線 1 台 (CH73)", type: "CABLE", url: "https://www.dazn.com/", isFree: false }
-                    ],
-                    weatherSummary: "大田廣域市晴朗微涼 16°C",
-                    transportGuide: "KTX 大田站轉乘地鐵 1 號線。",
-                    metadata: { round: "KBO", season: 2026 },
-                    updatedAt: now.toISOString()
-                },
-                {
-                    eventId: "wtt_2026_frankfurt_lin",
-                    category: "TableTennis",
-                    title: "WTT 桌球冠軍賽 男單八強：林昀儒 vs Félix Lebrun",
-                    venue: "Süwag Energie ARENA, Frankfurt",
-                    venueTimezone: "Europe/Madrid",
-                    startTimeUTC: offsetHours(3, 15),
-                    endTimeUTC: offsetHours(4, 15),
-                    homeTeam: "林昀儒",
-                    awayTeam: "Félix Lebrun",
-                    status: "SCHEDULED",
-                    broadcasters: [
-                        { name: "WTT Official YouTube", type: "OTT", url: "https://www.youtube.com/@WTTGlobal", isFree: true },
-                        { name: "ELTA.tv 線上看", type: "OTT", url: "https://eltaott.tv/", isFree: false },
-                        { name: "愛爾達體育 3 台 (CH202)", type: "MOD", url: "https://mod.cht.com.tw/", isFree: false }
-                    ],
-                    weatherSummary: "室內無風標準空調場館 (20°C)",
-                    transportGuide: "搭乘 S-Bahn 至 Frankfurt-Höchst 站。",
-                    metadata: { round: "Quarterfinals", season: 2026 },
-                    updatedAt: now.toISOString()
-                },
-                {
-                    eventId: "lol_2026_worlds_semifinal",
-                    category: "LoL",
-                    title: "2026 英雄聯盟世界大賽 四強 (BO5)：T1 vs Gen.G",
-                    venue: "KSPO Dome, Seoul",
-                    venueTimezone: "Asia/Seoul",
-                    startTimeUTC: offsetHours(0, 45),
-                    endTimeUTC: offsetHours(5, 0),
-                    homeTeam: "T1",
-                    awayTeam: "Gen.G",
-                    status: "SCHEDULED",
-                    broadcasters: [
-                        { name: "Twitch LoL Esports", type: "OTT", url: "https://www.twitch.tv/lolesports", isFree: true },
-                        { name: "YouTube LoL Pacific", type: "OTT", url: "https://www.youtube.com/@lolesportstw", isFree: true },
-                        { name: "Hami Video 電競專區", type: "OTT", url: "https://hamivideo.hinet.net/", isFree: true }
-                    ],
-                    weatherSummary: "首爾室內電競館恆溫 22°C",
-                    transportGuide: "首爾地鐵 5 或 9 號線「奧林匹克公園站」3 號出口。",
-                    metadata: { round: "Worlds Semifinals", season: 2026 },
-                    updatedAt: now.toISOString()
-                }
-            ];
+    /* ============================================================================
+       3. 內建範例賽程產生器 (全部採用 ISO-8601 UTC 標準時間)
+       ============================================================================ */
+    function buildSeedEvents() {
+      const now = new Date();
+      const isoOffset = (hours) => new Date(now.getTime() + hours * 3600 * 1000).toISOString();
+      const isoDayOffset = (days, utcHour, utcMin = 0) => {
+        const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + days, utcHour, utcMin, 0));
+        return d.toISOString();
+      };
+
+      return [
+        {
+          eventId: 'nba_live_lal_gsw',
+          category: 'NBA',
+          league: 'NBA',
+          title: 'NBA 焦點戰：洛杉磯湖人 vs 金州勇士',
+          venue: 'Crypto.com Arena, Los Angeles',
+          venueTimezone: 'America/Los_Angeles',
+          startTimeUTC: isoOffset(-0.6),
+          endTimeUTC: isoOffset(1.9),
+          homeTeam: 'Lakers',
+          awayTeam: 'Warriors',
+          tags: ['Lakers', 'Warriors'],
+          status: 'LIVE',
+          broadcasters: [
+            { name: 'NBA League Pass', url: 'https://www.nba.com/watch/league-pass-stream', isFree: false, type: 'OTT' },
+            { name: 'ELTA.tv / Hami Video', url: 'https://eltaott.tv/', isFree: false, type: 'OTT' },
+            { name: '緯來體育台', url: 'https://sport.videoland.com.tw/', isFree: false, type: 'CABLE', channel: 'CH 72' },
+            { name: '愛爾達體育 1 台', url: 'https://mod.cht.com.tw/', isFree: false, type: 'MOD', channel: 'CH 200' }
+          ],
+          metadata: { round: '例行賽', season: 2026 }
+        },
+        {
+          eventId: 'cpbl_bros_lions',
+          category: 'Baseball',
+          league: '中華職棒',
+          title: '中華職棒交流賽：中信兄弟 vs 統一7-ELEVEn獅',
+          venue: '臺北大巨蛋, Taipei',
+          venueTimezone: 'Asia/Taipei',
+          startTimeUTC: isoOffset(1.5),
+          endTimeUTC: isoOffset(4.5),
+          homeTeam: '中信兄弟',
+          awayTeam: '統一獅',
+          tags: ['中信兄弟', '統一獅', 'CPBL'],
+          status: 'SCHEDULED',
+          broadcasters: [
+            { name: 'CPBL TV', url: 'https://www.cpbltv.com/', isFree: false, type: 'OTT' },
+            { name: 'DAZN OTT', url: 'https://www.dazn.com/', isFree: false, type: 'OTT' },
+            { name: '緯來體育台', url: 'https://sport.videoland.com.tw/', isFree: false, type: 'CABLE', channel: 'CH 72' },
+            { name: '愛爾達體育 2 台', url: 'https://mod.cht.com.tw/', isFree: false, type: 'MOD', channel: 'CH 201' }
+          ],
+          metadata: { round: '冬季大巨蛋邀請賽', season: 2026 }
+        },
+        {
+          eventId: 'lol_lck_t1_geng',
+          category: 'LoL',
+          league: 'LCK',
+          title: 'LCK KeSPA 焦點對決：T1 vs Gen.G',
+          venue: 'LoL Park, Seoul',
+          venueTimezone: 'Asia/Seoul',
+          startTimeUTC: isoOffset(2.2),
+          endTimeUTC: isoOffset(5.0),
+          homeTeam: 'T1',
+          awayTeam: 'Gen.G',
+          tags: ['T1', 'Gen.G', 'Faker', 'Chovy'],
+          status: 'SCHEDULED',
+          broadcasters: [
+            { name: 'Twitch LCK', url: 'https://www.twitch.tv/lck', isFree: true, type: 'OTT' },
+            { name: 'YouTube LoL Esports', url: 'https://lolesports.com/', isFree: true, type: 'OTT' }
+          ],
+          metadata: { round: 'BO3 焦點賽', season: 2026 }
+        },
+        {
+          eventId: 'f1_2026_qatar_gp',
+          category: 'F1',
+          league: 'F1',
+          title: '2026 F1 卡達大獎賽 - 正賽',
+          venue: 'Lusail International Circuit, Doha',
+          venueTimezone: 'Asia/Qatar',
+          startTimeUTC: isoOffset(2.75),
+          endTimeUTC: isoOffset(4.75),
+          homeTeam: null,
+          awayTeam: null,
+          tags: ['Ferrari', 'Red Bull', 'McLaren'],
+          status: 'SCHEDULED',
+          broadcasters: [
+            { name: 'F1 TV Pro', url: 'https://f1tv.formula1.com/', isFree: false, type: 'OTT' },
+            { name: 'ELTA.tv MAX 1', url: 'https://eltaott.tv/', isFree: false, type: 'OTT' },
+            { name: '緯來育樂台', url: 'https://sport.videoland.com.tw/', isFree: false, type: 'CABLE', channel: 'CH 71' },
+            { name: '愛爾達體育 1 台', url: 'https://mod.cht.com.tw/', isFree: false, type: 'MOD', channel: 'CH 200' }
+          ],
+          metadata: { round: 23, season: 2026 }
+        },
+        {
+          eventId: 'tt_wtt_lin_harimoto',
+          category: 'TableTennis',
+          league: 'WTT 冠軍賽',
+          title: 'WTT 冠軍賽男單準決賽：林昀儒 vs 張本智和',
+          venue: 'Incheon Inspire Arena, Incheon',
+          venueTimezone: 'Asia/Seoul',
+          startTimeUTC: isoOffset(3.5),
+          endTimeUTC: isoOffset(4.5),
+          homeTeam: '林昀儒',
+          awayTeam: '張本智和',
+          tags: ['林昀儒', '張本智和', 'WTT'],
+          status: 'SCHEDULED',
+          broadcasters: [
+            { name: 'WTT 官方頻道', url: 'https://worldtabletennis.com/', isFree: true, type: 'OTT' },
+            { name: 'Hami Video 運動館', url: 'https://hamivideo.hinet.net/', isFree: false, type: 'OTT' },
+            { name: '愛爾達體育 3 台', url: 'https://mod.cht.com.tw/', isFree: false, type: 'MOD', channel: 'CH 202' }
+          ],
+          metadata: { round: '男單四強', season: 2026 }
+        },
+        {
+          eventId: 'mlb_postponed_lad_nyy',
+          category: 'Baseball',
+          league: 'MLB',
+          title: 'MLB 國際交流賽：洛杉磯道奇 vs 紐約洋基',
+          venue: 'Dodger Stadium, Los Angeles',
+          venueTimezone: 'America/Los_Angeles',
+          startTimeUTC: isoOffset(4.0),
+          endTimeUTC: isoOffset(7.0),
+          homeTeam: 'Dodgers',
+          awayTeam: 'Yankees',
+          tags: ['Dodgers', 'Yankees'],
+          status: 'POSTPONED',
+          broadcasters: [
+            { name: 'MLB.TV', url: 'https://www.mlb.com/live-stream-games', isFree: false, type: 'OTT' },
+            { name: 'DAZN OTT', url: 'https://www.dazn.com/', isFree: false, type: 'OTT' },
+            { name: 'DAZN 1 台', url: 'https://www.dazn.com/', isFree: false, type: 'CABLE', channel: 'CH 73' },
+            { name: '愛爾達體育 1 台', url: 'https://mod.cht.com.tw/', isFree: false, type: 'MOD', channel: 'CH 200' }
+          ],
+          metadata: { round: '因雨延期', season: 2026 }
+        },
+        {
+          eventId: 'badminton_bwf_finals',
+          category: 'Badminton',
+          league: 'BWF 世界巡迴賽',
+          title: 'BWF 年終總決賽焦點戰：周天成 vs 安賽龍 (Viktor Axelsen)',
+          venue: 'Hangzhou Olympic Sports Centre, Hangzhou',
+          venueTimezone: 'Asia/Shanghai',
+          startTimeUTC: isoOffset(5.2),
+          endTimeUTC: isoOffset(6.5),
+          homeTeam: '周天成',
+          awayTeam: 'Axelsen',
+          tags: ['周天成', '戴資穎', 'BWF'],
+          status: 'SCHEDULED',
+          broadcasters: [
+            { name: 'Hami Video 運動館', url: 'https://hamivideo.hinet.net/', isFree: false, type: 'OTT' },
+            { name: 'ELTA.tv', url: 'https://eltaott.tv/', isFree: false, type: 'OTT' },
+            { name: '愛爾達體育 1 台', url: 'https://mod.cht.com.tw/', isFree: false, type: 'MOD', channel: 'CH 200' }
+          ],
+          metadata: { round: '小組賽', season: 2026 }
+        },
+        {
+          eventId: 'laliga_rma_bar',
+          category: 'Football',
+          league: '西甲',
+          title: '西甲國家德比：皇家馬德里 vs 巴塞隆納',
+          venue: 'Santiago Bernabéu, Madrid',
+          venueTimezone: 'Europe/Madrid',
+          startTimeUTC: isoOffset(7.5),
+          endTimeUTC: isoOffset(9.5),
+          homeTeam: 'Real Madrid',
+          awayTeam: 'Barcelona',
+          tags: ['Real Madrid', 'Barcelona'],
+          status: 'SCHEDULED',
+          broadcasters: [
+            { name: 'DAZN OTT', url: 'https://www.dazn.com/', isFree: false, type: 'OTT' },
+            { name: 'Hami Video 運動館', url: 'https://hamivideo.hinet.net/', isFree: false, type: 'OTT' },
+            { name: 'DAZN 2 台', url: 'https://www.dazn.com/', isFree: false, type: 'CABLE', channel: 'CH 74' },
+            { name: '愛爾達體育 2 台', url: 'https://mod.cht.com.tw/', isFree: false, type: 'MOD', channel: 'CH 201' }
+          ],
+          metadata: { round: '西甲第 15 輪', season: 2026 }
+        },
+        {
+          eventId: 'npb_giants_tigers',
+          category: 'Baseball',
+          league: '日本職棒',
+          title: '日本職棒傳統一戰：讀賣巨人 vs 阪神虎',
+          venue: 'Tokyo Dome, Tokyo',
+          venueTimezone: 'Asia/Tokyo',
+          startTimeUTC: isoDayOffset(1, 9, 0),
+          endTimeUTC: isoDayOffset(1, 12, 0),
+          homeTeam: '讀賣巨人',
+          awayTeam: '阪神虎',
+          tags: ['讀賣巨人', '阪神虎', 'NPB'],
+          status: 'SCHEDULED',
+          broadcasters: [
+            { name: 'DAZN OTT', url: 'https://www.dazn.com/', isFree: false, type: 'OTT' },
+            { name: 'GIANTS TV', url: 'https://tv.giants.jp/', isFree: false, type: 'OTT' },
+            { name: 'DAZN 1 台', url: 'https://www.dazn.com/', isFree: false, type: 'CABLE', channel: 'CH 73' }
+          ],
+          metadata: { round: '交流表演賽', season: 2026 }
+        },
+        {
+          eventId: 'kbo_kia_lg',
+          category: 'Baseball',
+          league: '韓國職棒',
+          title: '韓國職棒強強對話：起亞虎 vs LG 雙子',
+          venue: 'Jamsil Baseball Stadium, Seoul',
+          venueTimezone: 'Asia/Seoul',
+          startTimeUTC: isoDayOffset(1, 9, 30),
+          endTimeUTC: isoDayOffset(1, 12, 30),
+          homeTeam: '起亞虎',
+          awayTeam: 'LG Twins',
+          tags: ['起亞虎', 'LG Twins', 'KBO'],
+          status: 'SCHEDULED',
+          broadcasters: [
+            { name: 'SOOP (KBO 國際轉播)', url: 'https://www.sooplive.com/', isFree: true, type: 'OTT' },
+            { name: 'TVING', url: 'https://www.tving.com/', isFree: false, type: 'OTT' }
+          ],
+          metadata: { round: '韓國職棒特別賽', season: 2026 }
+        },
+        {
+          eventId: 'tennis_atp_alcaraz_sinner',
+          category: 'Tennis',
+          league: 'ATP 巡迴賽',
+          title: 'ATP 焦點對決：Carlos Alcaraz vs Jannik Sinner',
+          venue: 'Inalpi Arena, Turin',
+          venueTimezone: 'Europe/Rome',
+          startTimeUTC: isoDayOffset(1, 18, 0),
+          endTimeUTC: isoDayOffset(1, 20, 30),
+          homeTeam: 'Alcaraz',
+          awayTeam: 'Sinner',
+          tags: ['Alcaraz', 'Sinner', 'ATP'],
+          status: 'SCHEDULED',
+          broadcasters: [
+            { name: 'Tennis TV', url: 'https://www.tennistv.com/', isFree: false, type: 'OTT' },
+            { name: '博斯網球台', url: 'https://sportcast.com.tw/', isFree: false, type: 'CABLE', channel: 'CH 248' },
+            { name: '博斯網球台 (MOD)', url: 'https://mod.cht.com.tw/', isFree: false, type: 'MOD', channel: 'CH 206' }
+          ],
+          metadata: { round: '男單決賽', season: 2026 }
+        },
+        {
+          eventId: 'epl_mci_liv',
+          category: 'Football',
+          league: '英超',
+          title: '英超超級星期天：曼城 vs 利物浦',
+          venue: 'Etihad Stadium, Manchester',
+          venueTimezone: 'Europe/London',
+          startTimeUTC: isoDayOffset(2, 16, 30),
+          endTimeUTC: isoDayOffset(2, 18, 30),
+          homeTeam: 'Man City',
+          awayTeam: 'Liverpool',
+          tags: ['Man City', 'Liverpool'],
+          status: 'SCHEDULED',
+          broadcasters: [
+            { name: 'ELTA.tv', url: 'https://eltaott.tv/', isFree: false, type: 'OTT' },
+            { name: 'Hami Video 運動館', url: 'https://hamivideo.hinet.net/', isFree: false, type: 'OTT' },
+            { name: '愛爾達體育 1 台', url: 'https://mod.cht.com.tw/', isFree: false, type: 'MOD', channel: 'CH 200' }
+          ],
+          metadata: { round: '英超第 14 輪', season: 2026 }
+        },
+        {
+          eventId: 'bundesliga_bay_bvb',
+          category: 'Football',
+          league: '德甲',
+          title: '德甲國家德比：拜仁慕尼黑 vs 多特蒙德',
+          venue: 'Allianz Arena, Munich',
+          venueTimezone: 'Europe/Berlin',
+          startTimeUTC: isoDayOffset(2, 17, 30),
+          endTimeUTC: isoDayOffset(2, 19, 30),
+          homeTeam: 'Bayern',
+          awayTeam: 'Dortmund',
+          tags: ['Bayern', 'Dortmund'],
+          status: 'SCHEDULED',
+          broadcasters: [
+            { name: 'Hami Video 運動館', url: 'https://hamivideo.hinet.net/', isFree: false, type: 'OTT' },
+            { name: 'ELTA.tv', url: 'https://eltaott.tv/', isFree: false, type: 'OTT' },
+            { name: '愛爾達體育 2 台', url: 'https://mod.cht.com.tw/', isFree: false, type: 'MOD', channel: 'CH 201' }
+          ],
+          metadata: { round: '德甲第 13 輪', season: 2026 }
+        },
+        {
+          eventId: 'seriea_inter_milan',
+          category: 'Football',
+          league: '義甲',
+          title: '義甲米蘭德比：國際米蘭 vs AC 米蘭',
+          venue: 'San Siro, Milan',
+          venueTimezone: 'Europe/Rome',
+          startTimeUTC: isoDayOffset(3, 19, 45),
+          endTimeUTC: isoDayOffset(3, 21, 45),
+          homeTeam: 'Inter Milan',
+          awayTeam: 'AC Milan',
+          tags: ['Inter Milan', 'AC Milan'],
+          status: 'SCHEDULED',
+          broadcasters: [
+            { name: 'DAZN OTT', url: 'https://www.dazn.com/', isFree: false, type: 'OTT' },
+            { name: 'ELTA.tv', url: 'https://eltaott.tv/', isFree: false, type: 'OTT' },
+            { name: '愛爾達體育 3 台', url: 'https://mod.cht.com.tw/', isFree: false, type: 'MOD', channel: 'CH 202' }
+          ],
+          metadata: { round: '義甲第 14 輪', season: 2026 }
+        },
+        {
+          eventId: 'ligue1_psg_om',
+          category: 'Football',
+          league: '法甲',
+          title: '法甲法國國家德比：巴黎聖日耳曼 vs 馬賽',
+          venue: 'Parc des Princes, Paris',
+          venueTimezone: 'Europe/Paris',
+          startTimeUTC: isoDayOffset(4, 19, 45),
+          endTimeUTC: isoDayOffset(4, 21, 45),
+          homeTeam: 'PSG',
+          awayTeam: 'Marseille',
+          tags: ['PSG', 'Marseille'],
+          status: 'SCHEDULED',
+          broadcasters: [
+            { name: 'ELTA.tv MAX 2', url: 'https://eltaott.tv/', isFree: false, type: 'OTT' },
+            { name: 'DAZN OTT', url: 'https://www.dazn.com/', isFree: false, type: 'OTT' },
+            { name: '愛爾達體育 4 台', url: 'https://mod.cht.com.tw/', isFree: false, type: 'MOD', channel: 'CH 203' }
+          ],
+          metadata: { round: '法甲第 14 輪', season: 2026 }
+        },
+        {
+          eventId: 'lol_lcp_cfo_psg',
+          category: 'LoL',
+          league: 'LCP',
+          title: 'LCP 太平洋職業聯賽：CFO 中信飛牡蠣 vs PSG Talon',
+          venue: 'LCP Arena, Taipei',
+          venueTimezone: 'Asia/Taipei',
+          startTimeUTC: isoDayOffset(4, 10, 0),
+          endTimeUTC: isoDayOffset(4, 12, 30),
+          homeTeam: 'CFO',
+          awayTeam: 'PSG Talon',
+          tags: ['CFO', 'PSG Talon', 'LCP'],
+          status: 'SCHEDULED',
+          broadcasters: [
+            { name: 'Twitch LCP', url: 'https://www.twitch.tv/lolpacifictw', isFree: true, type: 'OTT' },
+            { name: 'YouTube LoL Esports', url: 'https://lolesports.com/', isFree: true, type: 'OTT' }
+          ],
+          metadata: { round: '例行賽 BO3', season: 2026 }
+        },
+        {
+          eventId: 'f1_2026_abudhabi_race',
+          category: 'F1',
+          league: 'F1',
+          title: '2026 F1 阿布達比大獎賽 - 最終正賽',
+          venue: 'Yas Marina Circuit, Abu Dhabi',
+          venueTimezone: 'Asia/Dubai',
+          startTimeUTC: isoDayOffset(6, 13, 0),
+          endTimeUTC: isoDayOffset(6, 15, 0),
+          homeTeam: null,
+          awayTeam: null,
+          tags: ['Ferrari', 'Red Bull', 'McLaren'],
+          status: 'SCHEDULED',
+          broadcasters: [
+            { name: 'F1 TV Pro', url: 'https://f1tv.formula1.com/', isFree: false, type: 'OTT' },
+            { name: 'ELTA.tv', url: 'https://eltaott.tv/', isFree: false, type: 'OTT' },
+            { name: '緯來育樂台', url: 'https://sport.videoland.com.tw/', isFree: false, type: 'CABLE', channel: 'CH 71' },
+            { name: '愛爾達體育 1 台', url: 'https://mod.cht.com.tw/', isFree: false, type: 'MOD', channel: 'CH 200' }
+          ],
+          metadata: { round: 24, season: 2026 }
+        }
+      ];
+    }
+
+    /* ============================================================================
+       4. 應用程式狀態 (In-Memory State + 雲端 Firestore 同步)
+       ============================================================================ */
+    const nowDate = new Date();
+    const state = {
+      events: buildSeedEvents(),
+      viewMode: 'today', // 'today' | 'agenda' | 'calendar'
+      selectedTimezone: 'LOCAL', // 'LOCAL' | 'VENUE' | IANA timezone string
+      selectedCategory: 'ALL',
+      selectedLeague: 'ALL',
+      selectedBroadcastType: 'ALL', // 'ALL' | 'OTT' | 'CABLE' | 'MOD'
+      selectedBroadcaster: 'ALL',
+      onlyFollowed: false,
+      searchQuery: '',
+      followedCategories: ['F1', 'NBA'],
+      followedLeagues: ['中華職棒', '英超', 'LCK'],
+      followedTeams: ['Ferrari', 'Lakers', '中信兄弟', 'T1'],
+      remindedEventIds: new Set(),
+      notifiedEventIds: new Set(),
+      aiInsights: {}, // eventId -> { loading, text }
+      calendarYear: nowDate.getFullYear(),
+      calendarMonth: nowDate.getMonth(), // 0-11
+      selectedCalendarDateKey: null,
+    };
+
+    /* ============================================================================
+       5. 雲端同步與離線快取 (Firestore + Auth)
+       ============================================================================ */
+    function setCloudStatus(mode, text) {
+      const dot = document.getElementById('cloud-status-dot');
+      const label = document.getElementById('cloud-status-text');
+      if (!dot || !label) return;
+      label.textContent = text;
+      dot.className = 'w-2 h-2 rounded-full';
+      if (mode === 'connected') {
+        dot.classList.add('bg-emerald-400');
+      } else if (mode === 'local') {
+        dot.classList.add('bg-sky-400');
+      } else {
+        dot.classList.add('bg-amber-400', 'animate-pulse');
+      }
+    }
+
+    async function initFirebase() {
+      try {
+        firebaseApp = initializeApp(firebaseConfig);
+        auth = getAuth(firebaseApp);
+        db = getFirestore(firebaseApp);
+
+        // 安全啟用 Analytics (避免在受限環境中報錯)
+        try {
+          if (await isAnalyticsSupported()) {
+            analytics = getAnalytics(firebaseApp);
+          }
+        } catch (_) {
+          // 忽略受限環境的 Analytics 錯誤
         }
 
-        class SportCalApp {
-            constructor() {
-                this.events = this.sortEventsByStartTime(createDynamicSeedEvents());
-                this.userProfile = {
-                    uid: "anonymous_local_user",
-                    preferredTimezone: "Asia/Taipei",
-                    followedCategories: Object.keys(CATEGORY_CONFIG),
-                    followedTeams: AVAILABLE_TEAMS.map(t => t.id),
-                    remindBeforeMinutes: 15,
-                    remindedEventIds: [],
-                    updatedAt: new Date().toISOString()
-                };
-                this.currentViewMode = 'today';
-                this.categoryFilter = 'ALL';
-                this.channelTypeFilter = 'ALL';
-                this.broadcasterFilter = 'ALL';
-                this.onlyFollowed = false;
-                this.onlyFree = false;
-                this.searchQuery = '';
-                this.showVenueTz = true;
-                this.isOffline = false;
-
-                const now = new Date();
-                this.calendarYear = now.getFullYear();
-                this.calendarMonth = now.getMonth();
-                this.selectedCalendarDateStr = this.formatDateKey(now, 'Asia/Taipei');
-
-                this.appId = typeof __app_id !== 'undefined' ? __app_id : 'dongli-sports';
-                this.firebaseConfig = firebaseConfig;
-                this.db = null;
-                this.auth = null;
-                this.currentUser = null;
-
-                this.initFirebaseAndSync();
-                this.initClock();
-            }
-
-            async initFirebaseAndSync() {
-                try {
-                    const app = initializeApp(this.firebaseConfig);
-                    this.db = getFirestore(app);
-                    this.auth = getAuth(app);
-
-                    const token = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : undefined;
-                    if (token) {
-                        await signInWithCustomToken(this.auth, token);
-                    } else {
-                        await signInAnonymously(this.auth);
-                    }
-
-                    this.currentUser = this.auth.currentUser;
-                    if (this.currentUser) {
-                        this.userProfile.uid = this.currentUser.uid;
-                        document.getElementById('userUidDisplay').textContent = `UID: ${this.currentUser.uid}`;
-                    }
-
-                    const eventsCol = collection(this.db, 'artifacts', this.appId, 'public', 'data', 'events');
-                    onSnapshot(eventsCol, (snapshot) => {
-                        if (!snapshot.empty) {
-                            const loaded = [];
-                            snapshot.forEach(docSnap => loaded.push(docSnap.data()));
-                            const allSeeds = createDynamicSeedEvents();
-                            for (const seedEv of allSeeds) {
-                                if (!loaded.some(e => e.eventId === seedEv.eventId)) {
-                                    loaded.push(seedEv);
-                                }
-                            }
-                            this.events = this.sortEventsByStartTime(loaded);
-                            this.renderAll();
-                        }
-                    }, (err) => {
-                        console.warn("Firestore 讀取事件離線：", err);
-                    });
-                    this.updateSyncBadge("即時同步", "emerald");
-                } catch (e) {
-                    console.warn("Firebase 初始化採用本機記憶體模式：", e);
-                    this.updateSyncBadge("本機離線模式", "amber");
-                }
-                this.renderCategoryButtons();
-                this.renderAll();
-            }
-
-            renderCategoryButtons() {
-                const container = document.getElementById('categoryFiltersContainer');
-                if (!container) return;
-
-                let html = `
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">賽事分類:</span>
-                    <button onclick="window.app.setCategoryFilter('ALL')" data-cat="ALL" class="cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-slate-100 text-slate-950 shadow">
-                        <span>全部賽事 (${this.events.length})</span>
-                    </button>
-                `;
-
-                for (const [key, cfg] of Object.entries(CATEGORY_CONFIG)) {
-                    html += `
-                        <button onclick="window.app.setCategoryFilter('${key}')" data-cat="${key}" class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-slate-800/80 text-slate-300 hover:bg-slate-700 border border-transparent">
-                            <span class="w-2 h-2 rounded-full ${cfg.dotClass}"></span>
-                            <span>${cfg.emoji} ${cfg.label}</span>
-                        </button>
-                    `;
-                }
-                container.innerHTML = html;
-            }
-
-            updateSyncBadge(text, color) {
-                const badge = document.getElementById('syncStatusBadge');
-                if (!badge) return;
-                badge.className = `inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border shadow-sm bg-${color}-500/10 text-${color}-400 border-${color}-500/20`;
-                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-${color}-400 animate-pulse"></span>${text}`;
-            }
-
-            initClock() {
-                setInterval(() => {
-                    const tz = this.userProfile.preferredTimezone || 'Asia/Taipei';
-                    try {
-                        const now = new Date();
-                        const timeStr = now.toLocaleTimeString('zh-TW', { timeZone: tz, hour12: false });
-                        const dateStr = now.toLocaleDateString('zh-TW', { timeZone: tz, year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
-                        const clockEl = document.getElementById('liveClockDisplay');
-                        const dateEl = document.getElementById('liveDateDisplay');
-                        if (clockEl) clockEl.textContent = timeStr;
-                        if (dateEl) dateEl.textContent = `${dateStr} (${tz})`;
-                    } catch (e) {}
-                }, 1000);
-            }
-
-            setTimezone(tz) {
-                this.userProfile.preferredTimezone = tz;
-                document.getElementById('currentTzLabel').textContent = `目前時區：${tz}`;
-                this.renderAll();
-                this.showToast(`已切換時區至：${tz}`, "info");
-            }
-
-            detectDeviceTimezone() {
-                const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Taipei';
-                document.getElementById('timezoneSelect').value = tz;
-                this.setTimezone(tz);
-            }
-
-            toggleVenueTimeMode() {
-                this.showVenueTz = !this.showVenueTz;
-                document.getElementById('venueTzToggleText').textContent = `主場時區對照: ${this.showVenueTz ? '開啟' : '關閉'}`;
-                this.renderAll();
-            }
-
-            setViewMode(mode) {
-                this.currentViewMode = mode;
-                document.querySelectorAll('.view-mode-btn').forEach(btn => {
-                    const active = btn.dataset.view === mode;
-                    btn.className = `view-mode-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 ${active ? 'bg-slate-800 text-white shadow' : 'text-slate-400 hover:text-slate-200'}`;
-                });
-                this.renderAll();
-            }
-
-            setCategoryFilter(cat) {
-                this.categoryFilter = cat;
-                document.querySelectorAll('.cat-filter-btn').forEach(btn => {
-                    const active = btn.dataset.cat === cat;
-                    btn.className = `cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 ${active ? 'bg-slate-100 text-slate-950 font-bold shadow' : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700 border border-transparent'}`;
-                });
-                this.renderAll();
-            }
-
-            setChannelTypeFilter(type) { this.channelTypeFilter = type; this.renderAll(); }
-            setBroadcasterFilter(b) { this.broadcasterFilter = b; this.renderAll(); }
-            toggleOnlyFollowed(val) { this.onlyFollowed = val; this.renderAll(); }
-            toggleOnlyFree(val) { this.onlyFree = val; this.renderAll(); }
-            setSearchQuery(q) {
-                this.searchQuery = q.trim();
-                document.getElementById('clearSearchBtn').classList.toggle('hidden', !this.searchQuery);
-                this.renderAll();
-            }
-
-            inferBroadcasterType(b) {
-                if (b.type) return b.type;
-                const name = b.name || '';
-                if (name.includes('MOD') || name.includes('博斯') || (name.includes('愛爾達體育') && !name.includes('MAX'))) return 'MOD';
-                if (name.includes('緯來') || name.includes('MOMOTV') || name.includes('華視') || name.includes('有線')) return 'CABLE';
-                return 'OTT';
-            }
-
-            sortEventsByStartTime(eventsArray) {
-                return [...eventsArray].sort((a, b) => {
-                    const timeA = new Date(a.startTimeUTC).getTime();
-                    const timeB = new Date(b.startTimeUTC).getTime();
-                    if (timeA !== timeB) return timeA - timeB;
-                    return (a.title || '').localeCompare(b.title || '');
-                });
-            }
-
-            getFilteredEvents() {
-                const filtered = this.events.filter(ev => {
-                    if (this.categoryFilter !== 'ALL' && ev.category !== this.categoryFilter) return false;
-                    if (this.channelTypeFilter !== 'ALL') {
-                        if (!(ev.broadcasters || []).some(b => this.inferBroadcasterType(b) === this.channelTypeFilter)) return false;
-                    }
-                    if (this.broadcasterFilter !== 'ALL') {
-                        if (!(ev.broadcasters || []).some(b => b.name.includes(this.broadcasterFilter))) return false;
-                    }
-                    if (this.onlyFollowed) {
-                        const catFollowed = (this.userProfile.followedCategories || []).includes(ev.category);
-                        const teamFollowed = (this.userProfile.followedTeams || []).some(t => 
-                            (ev.homeTeam && ev.homeTeam.includes(t)) || (ev.awayTeam && ev.awayTeam.includes(t)) || ev.title.includes(t)
-                        );
-                        if (!catFollowed && !teamFollowed) return false;
-                    }
-                    if (this.onlyFree && !(ev.broadcasters || []).some(b => b.isFree === true)) return false;
-                    if (this.searchQuery) {
-                        const q = this.searchQuery.toLowerCase();
-                        if (!ev.title.toLowerCase().includes(q) && !ev.venue.toLowerCase().includes(q) && !ev.category.toLowerCase().includes(q)) return false;
-                    }
-                    return true;
-                });
-                return this.sortEventsByStartTime(filtered);
-            }
-
-            renderAll() {
-                this.updateStatsBar();
-                const container = document.getElementById('viewContainer');
-                if (!container) return;
-                const filtered = this.getFilteredEvents();
-
-                if (this.currentViewMode === 'today') {
-                    container.innerHTML = this.renderTodayView(filtered);
-                } else if (this.currentViewMode === 'agenda') {
-                    container.innerHTML = this.renderAgendaView(filtered);
-                } else if (this.currentViewMode === 'calendar') {
-                    container.innerHTML = this.renderCalendarView();
-                }
-            }
-
-            updateStatsBar() {
-                const counts = {};
-                Object.keys(CATEGORY_CONFIG).forEach(k => counts[k] = 0);
-                this.events.forEach(e => { if (counts[e.category] !== undefined) counts[e.category]++; });
-                
-                const statsGrid = document.getElementById('statsGrid');
-                if (statsGrid) {
-                    statsGrid.innerHTML = Object.entries(CATEGORY_CONFIG).map(([k, cfg]) => `
-                        <div class="px-2 py-1.5 rounded-xl bg-slate-950/60 border border-slate-800 text-center">
-                            <div class="text-[10px] ${cfg.badgeText} font-bold truncate">${cfg.label}</div>
-                            <div class="text-sm font-mono font-extrabold text-slate-100">${counts[k] || 0}</div>
-                        </div>
-                    `).join('');
-                }
-                document.getElementById('followedCountBadge').textContent = (this.userProfile.followedCategories || []).length + (this.userProfile.followedTeams || []).length;
-            }
-
-            formatEventTime(utcString, targetTz) {
-                const d = new Date(utcString);
-                try {
-                    const dateFormatted = d.toLocaleDateString('zh-TW', { timeZone: targetTz, month: 'numeric', day: 'numeric', weekday: 'short' });
-                    const timeFormatted = d.toLocaleTimeString('zh-TW', { timeZone: targetTz, hour: '2-digit', minute: '2-digit', hour12: false });
-                    return { dateFormatted, timeFormatted };
-                } catch (e) {
-                    return { dateFormatted: d.toLocaleDateString(), timeFormatted: d.toLocaleTimeString() };
-                }
-            }
-
-            calculateCountdown(utcString) {
-                const diff = new Date(utcString).getTime() - Date.now();
-                if (diff <= 0) return "即將開賽或進行中";
-                const hours = Math.floor(diff / (1000 * 60 * 60));
-                const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-                if (hours > 24) return `約 ${Math.floor(hours / 24)} 天後開賽`;
-                return `倒數 ${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
-            }
-
-            renderEventCard(ev) {
-                const cfg = CATEGORY_CONFIG[ev.category] || { label: ev.category, emoji: "🏆", badgeText: "text-slate-300" };
-                const userTz = this.userProfile.preferredTimezone || 'Asia/Taipei';
-                const { dateFormatted, timeFormatted } = this.formatEventTime(ev.startTimeUTC, userTz);
-                const venueTimeFormatted = this.showVenueTz && ev.venueTimezone ? this.formatEventTime(ev.startTimeUTC, ev.venueTimezone).timeFormatted : null;
-
-                const isLive = ev.status === 'LIVE';
-                const isPostponed = ev.status === 'POSTPONED';
-                const countdown = isLive ? "🔴 進行中 (LIVE)" : (isPostponed ? "⚠️ 因雨延賽 (POSTPONED)" : this.calculateCountdown(ev.startTimeUTC));
-                const isReminded = (this.userProfile.remindedEventIds || []).includes(ev.eventId);
-
-                return `
-                    <div class="sport-card-glow bg-slate-900/85 backdrop-blur-md border ${isPostponed ? 'border-red-500/50 bg-red-950/20' : (isLive ? 'border-rose-500/60 bg-rose-950/15' : 'border-slate-800')} rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 shadow-xl">
-                        <div class="flex items-start justify-between gap-3">
-                            <div class="flex items-center gap-2.5 flex-wrap">
-                                <span class="px-2.5 py-1 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold ${cfg.badgeText} flex items-center gap-1.5 shadow-sm">
-                                    <span>${cfg.emoji}</span>
-                                    <span>${cfg.fullName}</span>
-                                </span>
-                                ${isLive ? '<span class="px-2.5 py-1 rounded-full bg-rose-500 text-white text-[11px] font-extrabold animate-pulse">LIVE 進行中</span>' : ''}
-                                ${isPostponed ? '<span class="px-2.5 py-1 rounded-full bg-red-600 text-white text-[11px] font-extrabold">POSTPONED 延賽</span>' : ''}
-                                <span class="text-xs font-mono font-bold text-slate-400 bg-slate-950/80 px-2.5 py-1 rounded-xl border border-slate-800">${countdown}</span>
-                            </div>
-
-                            <div class="flex items-center gap-1.5">
-                                <button onclick="window.app.toggleEventReminder('${ev.eventId}')" class="p-2 rounded-xl bg-slate-950 border border-slate-800 hover:border-slate-700 text-xs transition ${isReminded ? 'text-amber-400 border-amber-500/40' : 'text-slate-400 hover:text-slate-200'}">
-                                    <i class="fa-${isReminded ? 'solid' : 'regular'} fa-bell"></i>
-                                </button>
-                                <button onclick="window.app.openGoogleCalendar('${ev.eventId}')" class="p-2 rounded-xl bg-slate-950 border border-slate-800 hover:border-slate-700 text-xs text-slate-300 hover:text-white transition" title="一鍵加入 Google 日曆">
-                                    <i class="fa-brands fa-google"></i>
-                                </button>
-                                <button onclick="window.app.downloadSingleICS('${ev.eventId}')" class="p-2 rounded-xl bg-slate-950 border border-slate-800 hover:border-slate-700 text-xs text-slate-300 hover:text-white transition" title="下載 .ics 行事曆">
-                                    <i class="fa-solid fa-download"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div>
-                            <h3 class="text-base sm:text-lg font-black text-slate-100 tracking-tight hover:text-rose-400 transition">${ev.title}</h3>
-                            <p class="text-xs text-slate-400 font-medium flex items-center gap-1.5 mt-1">
-                                <i class="fa-solid fa-location-dot text-rose-500"></i>
-                                <span>${ev.venue}</span>
-                            </p>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-950/90 border border-slate-800/80 rounded-xl p-3">
-                            <div>
-                                <div class="text-[10px] uppercase font-bold tracking-wider text-slate-400">您的時區開賽時間 (${userTz})</div>
-                                <div class="text-sm font-mono font-extrabold text-slate-100 mt-0.5">${dateFormatted} ${timeFormatted}</div>
-                            </div>
-                            ${venueTimeFormatted ? `
-                                <div>
-                                    <div class="text-[10px] uppercase font-bold tracking-wider text-amber-400">主場當地時間 (${ev.venueTimezone})</div>
-                                    <div class="text-sm font-mono font-bold text-amber-300 mt-0.5">${venueTimeFormatted}</div>
-                                </div>
-                            ` : ''}
-                        </div>
-
-                        <!-- 轉播商連結：分組呈現 -->
-                        <div class="space-y-2 bg-slate-950/60 border border-slate-800/70 rounded-xl p-3">
-                            <div class="text-[11px] font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-                                <i class="fa-solid fa-satellite-dish text-emerald-400"></i>
-                                <span>正版收視管道 (網路平台 · 有線電視 · MOD)</span>
-                            </div>
-                            ${(() => {
-                                const list = ev.broadcasters || [];
-                                const groups = [
-                                    { key: 'OTT', label: '🌐 網路平台', badgeCls: 'text-sky-400 bg-sky-500/10 border-sky-500/30', items: list.filter(b => this.inferBroadcasterType(b) === 'OTT') },
-                                    { key: 'CABLE', label: '📺 有線電視', badgeCls: 'text-amber-400 bg-amber-500/10 border-amber-500/30', items: list.filter(b => this.inferBroadcasterType(b) === 'CABLE') },
-                                    { key: 'MOD', label: '📡 中華電信 MOD', badgeCls: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30', items: list.filter(b => this.inferBroadcasterType(b) === 'MOD') }
-                                ].filter(g => g.items.length > 0);
-
-                                return `<div class="space-y-2 pt-0.5">` + groups.map(g => `
-                                    <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
-                                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md border ${g.badgeCls} shrink-0 w-fit">${g.label}</span>
-                                        <div class="flex flex-wrap gap-1.5">
-                                            ${g.items.map(b => `
-                                                <a href="${b.url}" target="_blank" rel="noopener noreferrer" onclick="window.app.handleBroadcasterClick(event, '${b.name}')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs font-bold text-slate-200 transition shadow-sm">
-                                                    <span>${b.name}</span>
-                                                    <i class="fa-solid fa-arrow-up-right-from-square text-[9px] text-slate-400"></i>
-                                                    ${b.isFree ? '<span class="text-[9px] px-1.5 py-0.2 bg-emerald-500/20 text-emerald-300 rounded font-extrabold">免費</span>' : ''}
-                                                </a>
-                                            `).join('')}
-                                        </div>
-                                    </div>
-                                `).join('') + `</div>`;
-                            })()}
-                        </div>
-
-                        <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 gap-2">
-                            <p class="text-xs text-slate-400 font-medium truncate flex-1 flex items-center gap-1.5">
-                                <i class="fa-solid fa-cloud-sun text-blue-400 shrink-0"></i>
-                                <span class="truncate">${ev.weatherSummary || '賽道/場館天候穩定'}</span>
-                            </p>
-                            <button onclick="window.app.openGeminiInsight('${ev.eventId}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-600/20 to-rose-600/20 hover:from-blue-600/30 hover:to-rose-600/30 border border-blue-500/30 text-xs font-bold text-blue-300 transition shrink-0">
-                                <i class="fa-solid fa-wand-magic-sparkles text-rose-400"></i>
-                                <span>AI 賽事與交通情報</span>
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }
-
-            renderTodayView(filteredEvents) {
-                const userTz = this.userProfile.preferredTimezone || 'Asia/Taipei';
-                const todayKey = this.formatDateKey(new Date(), userTz);
-                const todayEvents = this.sortEventsByStartTime(
-                    filteredEvents.filter(ev => this.formatDateKey(new Date(ev.startTimeUTC), userTz) === todayKey || ev.status === 'LIVE')
-                );
-
-                return `
-                    <div class="space-y-6">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-800 pb-3 gap-2">
-                            <div class="flex items-center gap-2.5">
-                                <span class="w-3 h-3 rounded-full bg-rose-500 animate-ping"></span>
-                                <h2 class="text-lg sm:text-xl font-black text-slate-100 tracking-tight">今日焦點與進行中賽事 (${todayEvents.length})</h2>
-                            </div>
-                            <span class="text-xs font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-lg">
-                                已依開賽時間由早到晚排序
-                            </span>
-                        </div>
-                        ${todayEvents.length > 0 ? `
-                            <div class="grid grid-cols-1 gap-4">
-                                ${todayEvents.map((ev, idx) => `
-                                    <div>
-                                        <div class="mb-1.5 text-[11px] font-mono font-bold text-rose-400">#${idx + 1} · ${this.formatEventTime(ev.startTimeUTC, userTz).timeFormatted} 開賽</div>
-                                        ${this.renderEventCard(ev)}
-                                    </div>
-                                `).join('')}
-                            </div>
-                        ` : `
-                            <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-8 text-center space-y-2">
-                                <div class="text-3xl">📭</div>
-                                <div class="text-sm font-bold text-slate-300">今日目前無符合條件的焦點賽事</div>
-                                <p class="text-xs text-slate-500">您可以切換至「列表模式」查看本月所有跨國精彩賽程。</p>
-                            </div>
-                        `}
-                    </div>
-                `;
-            }
-
-            renderAgendaView(filteredEvents) {
-                const userTz = this.userProfile.preferredTimezone || 'Asia/Taipei';
-                const sortedEvents = this.sortEventsByStartTime(filteredEvents);
-                const groupedByDate = {};
-                sortedEvents.forEach(ev => {
-                    const dayKey = this.formatDateKey(new Date(ev.startTimeUTC), userTz);
-                    if (!groupedByDate[dayKey]) groupedByDate[dayKey] = [];
-                    groupedByDate[dayKey].push(ev);
-                });
-                const sortedDateKeys = Object.keys(groupedByDate).sort();
-
-                return `
-                    <div class="space-y-6">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-800 pb-3 gap-2">
-                            <h2 class="text-lg sm:text-xl font-black text-slate-100 tracking-tight">完整賽事列表模式 (${sortedEvents.length})</h2>
-                            <span class="text-xs font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-lg">依日期分組 · 越早開賽越上面</span>
-                        </div>
-                        ${sortedDateKeys.length > 0 ? `
-                            <div class="space-y-8">
-                                ${sortedDateKeys.map(dateKey => {
-                                    const dayEvents = this.sortEventsByStartTime(groupedByDate[dateKey]);
-                                    return `
-                                        <div class="space-y-3">
-                                            <div class="sticky top-16 z-20 bg-slate-950/90 backdrop-blur-md border border-slate-800 px-4 py-2.5 rounded-xl flex items-center justify-between shadow-md">
-                                                <span class="text-sm font-black font-mono text-slate-100">${dateKey}</span>
-                                                <span class="text-xs font-mono text-slate-400">共 ${dayEvents.length} 場</span>
-                                            </div>
-                                            <div class="grid grid-cols-1 gap-4 pl-2 border-l-2 border-slate-800">
-                                                ${dayEvents.map((ev, idx) => `
-                                                    <div>
-                                                        <div class="mb-1.5 text-[11px] font-mono font-bold text-amber-400">第 ${idx + 1} 場 · ${this.formatEventTime(ev.startTimeUTC, userTz).timeFormatted}</div>
-                                                        ${this.renderEventCard(ev)}
-                                                    </div>
-                                                `).join('')}
-                                            </div>
-                                        </div>
-                                    `;
-                                }).join('')}
-                            </div>
-                        ` : `<div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-8 text-center text-xs text-slate-400">找不到符合篩選條件的賽事</div>`}
-                    </div>
-                `;
-            }
-
-            formatDateKey(dateObj, tz) {
-                try { return dateObj.toLocaleDateString('en-CA', { timeZone: tz }); }
-                catch (e) { return dateObj.toISOString().slice(0, 10); }
-            }
-
-            renderCalendarView() {
-                const year = this.calendarYear;
-                const month = this.calendarMonth;
-                const tz = this.userProfile.preferredTimezone || 'Asia/Taipei';
-                const firstDayIndex = new Date(Date.UTC(year, month, 1)).getUTCDay();
-                const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
-                const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
-                let cellsHTML = '';
-
-                for (let i = 0; i < firstDayIndex; i++) {
-                    cellsHTML += `<div class="h-24 sm:h-28 bg-slate-950/30 rounded-xl border border-slate-900 opacity-30"></div>`;
-                }
-
-                for (let day = 1; day <= daysInMonth; day++) {
-                    const dObj = new Date(Date.UTC(year, month, day, 12, 0, 0));
-                    const dateKey = dObj.toISOString().slice(0, 10);
-                    const dayEvents = this.sortEventsByStartTime(
-                        this.events.filter(ev => this.formatDateKey(new Date(ev.startTimeUTC), tz) === dateKey)
-                    );
-                    const isSelected = this.selectedCalendarDateStr === dateKey;
-                    const isToday = this.formatDateKey(new Date(), tz) === dateKey;
-
-                    cellsHTML += `
-                        <div onclick="window.app.selectCalendarDate('${dateKey}')" class="h-24 sm:h-28 bg-slate-950/70 hover:bg-slate-900 border ${isSelected ? 'border-rose-500 ring-2 ring-rose-500/30' : (isToday ? 'border-blue-500/80' : 'border-slate-800/80')} rounded-xl p-2 flex flex-col justify-between cursor-pointer transition">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-mono font-extrabold ${isToday ? 'bg-blue-500 text-white px-1.5 rounded' : 'text-slate-300'}">${day}</span>
-                                ${dayEvents.length > 0 ? `<span class="text-[10px] font-mono font-bold px-1.5 rounded-full bg-slate-800 text-rose-400">${dayEvents.length}場</span>` : ''}
-                            </div>
-                            <div class="space-y-1 overflow-hidden">
-                                ${dayEvents.slice(0, 2).map(ev => {
-                                    const cfg = CATEGORY_CONFIG[ev.category] || { dotClass: 'bg-slate-400' };
-                                    return `
-                                        <div class="text-[10px] truncate px-1 rounded bg-slate-900 text-slate-200 border border-slate-800 flex items-center gap-1">
-                                            <span class="w-1.5 h-1.5 rounded-full ${cfg.dotClass} shrink-0"></span>
-                                            <span class="font-mono text-slate-400">${this.formatEventTime(ev.startTimeUTC, tz).timeFormatted}</span>
-                                            <span class="truncate">${ev.title}</span>
-                                        </div>
-                                    `;
-                                }).join('')}
-                            </div>
-                        </div>
-                    `;
-                }
-
-                const selectedDayEvents = this.sortEventsByStartTime(
-                    this.events.filter(ev => this.formatDateKey(new Date(ev.startTimeUTC), tz) === this.selectedCalendarDateStr)
-                );
-
-                return `
-                    <div class="space-y-6">
-                        <div class="bg-slate-900/80 backdrop-blur-md border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4 shadow-xl">
-                            <div class="flex items-center justify-between">
-                                <h2 class="text-lg sm:text-xl font-black text-slate-100 font-mono">${year} 年 ${month + 1} 月</h2>
-                                <div class="flex items-center gap-2">
-                                    <button onclick="window.app.changeCalendarMonth(-1)" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-200">上個月</button>
-                                    <button onclick="window.app.resetCalendarToToday()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-200">今天</button>
-                                    <button onclick="window.app.changeCalendarMonth(1)" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-200">下個月</button>
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-7 gap-1.5 text-center text-xs font-bold text-slate-400">
-                                ${weekDays.map(w => `<div>週${w}</div>`).join('')}
-                            </div>
-                            <div class="grid grid-cols-7 gap-1.5">${cellsHTML}</div>
-                        </div>
-                        <div class="space-y-3">
-                            <h3 class="text-base font-bold text-slate-100">${this.selectedCalendarDateStr} 當日賽程 (${selectedDayEvents.length})</h3>
-                            <div class="grid grid-cols-1 gap-4">
-                                ${selectedDayEvents.map((ev, idx) => `
-                                    <div>
-                                        <div class="mb-1.5 text-[11px] font-mono font-bold text-rose-400">#${idx + 1} · ${this.formatEventTime(ev.startTimeUTC, tz).timeFormatted}</div>
-                                        ${this.renderEventCard(ev)}
-                                    </div>
-                                `).join('')}
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }
-
-            changeCalendarMonth(delta) {
-                let m = this.calendarMonth + delta, y = this.calendarYear;
-                if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; }
-                this.calendarMonth = m; this.calendarYear = y; this.renderAll();
-            }
-
-            resetCalendarToToday() {
-                const now = new Date();
-                this.calendarYear = now.getFullYear(); this.calendarMonth = now.getMonth();
-                this.selectedCalendarDateStr = this.formatDateKey(now, this.userProfile.preferredTimezone);
-                this.renderAll();
-            }
-
-            selectCalendarDate(dateKey) { this.selectedCalendarDateStr = dateKey; this.renderAll(); }
-
-            formatICSDateUTC(utcString) {
-                return new Date(utcString).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-            }
-
-            generateICSContent(eventsList) {
-                const nowStamp = this.formatICSDateUTC(new Date().toISOString());
-                const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//SportCal 動曆//2026//TW", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
-                eventsList.forEach(ev => {
-                    if (ev.status === 'POSTPONED') return;
-                    lines.push("BEGIN:VEVENT", `UID:${ev.eventId}@sportcal`, `DTSTAMP:${nowStamp}`, `DTSTART:${this.formatICSDateUTC(ev.startTimeUTC)}`, `DTEND:${this.formatICSDateUTC(ev.endTimeUTC)}`, `SUMMARY:[${ev.category}] ${ev.title}`, `LOCATION:${ev.venue}`, "END:VEVENT");
-                });
-                lines.push("END:VCALENDAR");
-                return lines.join("\r\n");
-            }
-
-            downloadSingleICS(eventId) {
-                const ev = this.events.find(e => e.eventId === eventId);
-                if (!ev || ev.status === 'POSTPONED') return;
-                const blob = new Blob([this.generateICSContent([ev])], { type: 'text/calendar;charset=utf-8' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a'); a.href = url; a.download = `${ev.eventId}.ics`;
-                document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-                this.showToast(`已下載：${ev.title}.ics`, "success");
-            }
-
-            exportFilteredICS() {
-                const valid = this.getFilteredEvents().filter(e => e.status !== 'POSTPONED');
-                if (valid.length === 0) return this.showToast("無有效賽程可匯出", "error");
-                const blob = new Blob([this.generateICSContent(valid)], { type: 'text/calendar;charset=utf-8' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a'); a.href = url; a.download = `SportCal_${new Date().toISOString().slice(0,10)}.ics`;
-                document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-                this.showToast(`成功匯出 ${valid.length} 場賽程 (.ics)`, "success");
-            }
-
-            openGoogleCalendar(eventId) {
-                const ev = this.events.find(e => e.eventId === eventId);
-                if (!ev || ev.status === 'POSTPONED') return;
-                const params = new URLSearchParams({
-                    action: 'TEMPLATE',
-                    text: `[${ev.category}] ${ev.title}`,
-                    dates: `${this.formatICSDateUTC(ev.startTimeUTC)}/${this.formatICSDateUTC(ev.endTimeUTC)}`,
-                    location: ev.venue
-                });
-                window.open(`https://calendar.google.com/calendar/render?${params.toString()}`, '_blank', 'noopener,noreferrer');
-            }
-
-            async openGeminiInsight(eventId) {
-                const ev = this.events.find(e => e.eventId === eventId);
-                if (!ev) return;
-                const modal = document.getElementById('geminiModal');
-                document.getElementById('geminiModalTitle').textContent = `[${ev.category}] ${ev.title}`;
-                modal.classList.remove('hidden'); modal.classList.add('flex');
-                document.getElementById('geminiModalContent').innerHTML = `
-                    <div class="space-y-3">
-                        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
-                            <div class="text-xs font-bold text-blue-400 mb-1">場館氣象摘要</div>
-                            <p class="text-xs sm:text-sm text-slate-200">${ev.weatherSummary}</p>
-                        </div>
-                        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
-                            <div class="text-xs font-bold text-emerald-400 mb-1">交通指南</div>
-                            <p class="text-xs sm:text-sm text-slate-200">${ev.transportGuide}</p>
-                        </div>
-                    </div>
-                `;
-            }
-
-            closeGeminiModal() { document.getElementById('geminiModal').classList.add('hidden'); }
-
-            openWatchlistModal() {
-                const modal = document.getElementById('watchlistModal');
-                document.getElementById('modalCategoriesGrid').innerHTML = Object.entries(CATEGORY_CONFIG).map(([key, cfg]) => `
-                    <label class="flex items-center gap-2.5 p-2 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer text-xs">
-                        <input type="checkbox" name="followedCat" value="${key}" ${this.userProfile.followedCategories.includes(key) ? 'checked' : ''} class="rounded bg-slate-800 text-rose-500">
-                        <span class="${cfg.badgeText} font-bold">${cfg.emoji} ${cfg.label}</span>
-                    </label>
-                `).join('');
-
-                document.getElementById('modalTeamsGrid').innerHTML = AVAILABLE_TEAMS.map(t => `
-                    <label class="flex items-center gap-2 p-2 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer text-xs">
-                        <input type="checkbox" name="followedTeam" value="${t.id}" ${this.userProfile.followedTeams.includes(t.id) ? 'checked' : ''} class="rounded bg-slate-800 text-rose-500">
-                        <span class="text-slate-200 truncate">${t.name}</span>
-                    </label>
-                `).join('');
-
-                document.getElementById('userUidDisplay').textContent = `UID: ${this.userProfile.uid}`;
-                modal.classList.remove('hidden'); modal.classList.add('flex');
-            }
-
-            closeWatchlistModal() { document.getElementById('watchlistModal').classList.add('hidden'); }
-
-            saveWatchlistSettings() {
-                this.userProfile.followedCategories = [...document.querySelectorAll('input[name="followedCat"]:checked')].map(el => el.value);
-                this.userProfile.followedTeams = [...document.querySelectorAll('input[name="followedTeam"]:checked')].map(el => el.value);
-                this.closeWatchlistModal();
-                this.renderAll();
-                this.showToast("已成功更新追蹤清單！", "success");
-            }
-
-            handleBroadcasterClick(e, name) { this.showToast(`正安全導向至：${name}`, "info"); }
-
-            toggleEventReminder(eventId) {
-                const list = this.userProfile.remindedEventIds;
-                const idx = list.indexOf(eventId);
-                if (idx >= 0) list.splice(idx, 1); else list.push(eventId);
-                this.renderAll();
-                this.showToast(idx >= 0 ? "已關閉提醒" : "已開啟賽前提醒", "success");
-            }
-
-            requestNotificationPermission() {
-                if ("Notification" in window) Notification.requestPermission();
-                this.showToast("已啟用賽前 15 分鐘瀏覽器推播通知", "success");
-            }
-
-            openEdgeCaseModal() { document.getElementById('edgeCaseModal').classList.remove('hidden'); document.getElementById('edgeCaseModal').classList.add('flex'); }
-            closeEdgeCaseModal() { document.getElementById('edgeCaseModal').classList.add('hidden'); }
-
-            simulateRainDelay() {
-                const target = this.events[0];
-                target.status = target.status === 'POSTPONED' ? 'SCHEDULED' : 'POSTPONED';
-                this.closeEdgeCaseModal(); this.renderAll();
-                this.showToast(`已切換賽事狀態為：${target.status}`, "info");
-            }
-
-            toggleSimulatedOffline(force) {
-                this.isOffline = typeof force === 'boolean' ? force : !this.isOffline;
-                document.getElementById('offlineBanner').classList.toggle('hidden', !this.isOffline);
-                this.closeEdgeCaseModal();
-                this.showToast(this.isOffline ? "已切換為離線檢視模式" : "連線已恢復", "info");
-            }
-
-            handleAddCustomEvent(e) {
-                e.preventDefault();
-                const newEv = {
-                    eventId: `custom_${Date.now()}`,
-                    category: document.getElementById('newEventCategory').value,
-                    title: document.getElementById('newEventTitle').value.trim(),
-                    venue: document.getElementById('newEventVenue').value.trim(),
-                    venueTimezone: this.userProfile.preferredTimezone,
-                    startTimeUTC: new Date(document.getElementById('newEventStart').value).toISOString(),
-                    endTimeUTC: new Date(new Date(document.getElementById('newEventStart').value).getTime() + 7200000).toISOString(),
-                    status: "SCHEDULED",
-                    broadcasters: [{ name: "愛爾達體育 1 台", url: "https://eltaott.tv/", isFree: false }],
-                    weatherSummary: "場館天候穩定",
-                    transportGuide: "建議搭乘大眾運輸前往。"
-                };
-                this.events.push(newEv);
-                this.events = this.sortEventsByStartTime(this.events);
-                this.closeEdgeCaseModal(); this.renderCategoryButtons(); this.renderAll();
-                this.showToast(`成功新增賽事！`, "success");
-            }
-
-            showToast(msg, type = "info") {
-                const container = document.getElementById('toastContainer');
-                if (!container) return;
-                const toast = document.createElement('div');
-                toast.className = `pointer-events-auto p-3.5 rounded-xl border shadow-2xl backdrop-blur-md text-xs font-semibold bg-slate-900/95 text-slate-100 border-slate-700`;
-                toast.innerHTML = `<i class="fa-solid fa-circle-info text-blue-400 mr-2"></i>${msg}`;
-                container.appendChild(toast);
-                setTimeout(() => toast.remove(), 4000);
-            }
+        // 開啟離線 IndexedDB 快取支援 (PRD 7.4 離線情境防護)
+        try {
+          await enableIndexedDbPersistence(db);
+        } catch (_) {
+          // 多分頁或私密模式可能不支援，安全略過
         }
 
-        window.addEventListener('DOMContentLoaded', () => { window.app = new SportCalApp(); });
-    </script>
+        // 必須先完成身分驗證再執行 Firestore 查詢 (Rule 3)
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        setCloudStatus('connected', '雲端同步中');
+        await loadUserPreferencesFromCloud();
+        subscribeCloudEvents();
+      } catch (err) {
+        console.warn('Firebase 連線切換為本機模式:', err?.message || err);
+        setCloudStatus('local', '本機模式');
+      }
+    }
+
+    async function loadUserPreferencesFromCloud() {
+      if (!db || !currentUser) return;
+      try {
+        const prefRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'preferences', 'profile');
+        const snap = await getDoc(prefRef);
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data.preferredTimezone) {
+            state.selectedTimezone = data.preferredTimezone;
+            const tzSel = document.getElementById('timezone-select');
+            if (tzSel) tzSel.value = data.preferredTimezone;
+          }
+          if (Array.isArray(data.followedCategories)) state.followedCategories = data.followedCategories;
+          if (Array.isArray(data.followedLeagues)) state.followedLeagues = data.followedLeagues;
+          if (Array.isArray(data.followedTeams)) state.followedTeams = data.followedTeams;
+          if (Array.isArray(data.remindedEventIds)) state.remindedEventIds = new Set(data.remindedEventIds);
+          updateWatchlistCount();
+          renderApp();
+        }
+      } catch (err) {
+        console.warn('讀取雲端個人設定失敗:', err?.message || err);
+      }
+    }
+
+    async function saveUserPreferencesToCloud() {
+      if (!db || !currentUser) return;
+      try {
+        const prefRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'preferences', 'profile');
+        await setDoc(prefRef, {
+          uid: currentUser.uid,
+          preferredTimezone: state.selectedTimezone,
+          followedCategories: state.followedCategories,
+          followedLeagues: state.followedLeagues,
+          followedTeams: state.followedTeams,
+          remindedEventIds: Array.from(state.remindedEventIds),
+          remindBeforeMinutes: 15,
+          updatedAt: new Date().toISOString(),
+        }, { merge: true });
+      } catch (err) {
+        console.warn('寫入雲端個人設定失敗:', err?.message || err);
+      }
+    }
+
+    function subscribeCloudEvents() {
+      if (!db || !currentUser) return;
+      try {
+        const eventsCol = collection(db, 'artifacts', appId, 'public', 'data', 'events');
+        unsubscribeEvents = onSnapshot(
+          eventsCol,
+          (snapshot) => {
+            if (!snapshot.empty) {
+              const cloudEvents = [];
+              snapshot.forEach((docSnap) => {
+                cloudEvents.push({ eventId: docSnap.id, ...docSnap.data() });
+              });
+              // 合併雲端賽程與內建賽程（同 eventId 以雲端資料為準）
+              const mergedMap = new Map(buildSeedEvents().map((e) => [e.eventId, e]));
+              cloudEvents.forEach((ce) => mergedMap.set(ce.eventId, ce));
+              state.events = Array.from(mergedMap.values());
+              populateBroadcasterFilter();
+              renderApp();
+            }
+          },
+          (error) => {
+            console.warn('監聽雲端賽程失敗，維持內建賽程:', error?.message || error);
+          }
+        );
+      } catch (err) {
+        console.warn('無法建立賽程監聽:', err?.message || err);
+      }
+    }
+
+    /* ============================================================================
+       6. 智慧時區引擎 (Intl.DateTimeFormat API，原生支援跨日與 DST)
+       ============================================================================ */
+    function getDeviceTimezone() {
+      try {
+        return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Taipei';
+      } catch (_) {
+        return 'Asia/Taipei';
+      }
+    }
+
+    function resolveEventTimezone(event) {
+      if (state.selectedTimezone === 'LOCAL') return getDeviceTimezone();
+      if (state.selectedTimezone === 'VENUE') return event.venueTimezone || getDeviceTimezone();
+      return state.selectedTimezone;
+    }
+
+    function getGlobalDisplayTimezone() {
+      if (state.selectedTimezone === 'LOCAL' || state.selectedTimezone === 'VENUE') {
+        return getDeviceTimezone();
+      }
+      return state.selectedTimezone;
+    }
+
+    function formatDateKeyInTimezone(utcString, timeZone) {
+      const date = new Date(utcString);
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }).formatToParts(date);
+      const y = parts.find((p) => p.type === 'year')?.value;
+      const m = parts.find((p) => p.type === 'month')?.value;
+      const d = parts.find((p) => p.type === 'day')?.value;
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatEventDateTime(utcString, timeZone) {
+      const date = new Date(utcString);
+      const timeStr = new Intl.DateTimeFormat('zh-TW', {
+        timeZone,
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      }).format(date);
+
+      const dateStr = new Intl.DateTimeFormat('zh-TW', {
+        timeZone,
+        month: '2-digit',
+        day: '2-digit',
+        weekday: 'short',
+      }).format(date);
+
+      const tzShort = new Intl.DateTimeFormat('en-US', {
+        timeZone,
+        timeZoneName: 'short',
+      }).formatToParts(date).find((p) => p.type === 'timeZoneName')?.value || timeZone;
+
+      return { timeStr, dateStr, tzShort };
+    }
+
+    function formatCountdown(startTimeUTC) {
+      const diffMs = new Date(startTimeUTC).getTime() - Date.now();
+      if (diffMs <= 0) return null;
+      const totalSec = Math.floor(diffMs / 1000);
+      const days = Math.floor(totalSec / 86400);
+      const hrs = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      const pad = (n) => String(n).padStart(2, '0');
+      if (days > 0) return `${days}天 ${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
+      return `${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
+    }
+
+    function computeDynamicStatus(event) {
+      if (event.status === 'POSTPONED') return 'POSTPONED';
+      const nowMs = Date.now();
+      const startMs = new Date(event.startTimeUTC).getTime();
+      const endMs = new Date(event.endTimeUTC).getTime();
+      if (nowMs >= startMs && nowMs <= endMs) return 'LIVE';
+      if (nowMs > endMs) return 'FINISHED';
+      return 'SCHEDULED';
+    }
+
+    /* ============================================================================
+       7. 過濾與排序引擎 (單日與全部賽事皆依 startTimeUTC 由早到晚排序)
+       ============================================================================ */
+    function isEventFollowed(event) {
+      if (state.followedCategories.includes(event.category)) return true;
+      if (event.league && state.followedLeagues.includes(event.league)) return true;
+      const eventTeams = [event.homeTeam, event.awayTeam, ...(event.tags || [])].filter(Boolean);
+      return eventTeams.some((t) => state.followedTeams.includes(t));
+    }
+
+    function getFilteredEvents() {
+      const query = state.searchQuery.trim().toLowerCase();
+
+      return state.events
+        .filter((ev) => {
+          if (state.selectedCategory !== 'ALL' && ev.category !== state.selectedCategory) {
+            return false;
+          }
+          if (state.selectedLeague !== 'ALL' && ev.league !== state.selectedLeague) {
+            return false;
+          }
+          if (state.selectedBroadcastType !== 'ALL') {
+            const hasType = (ev.broadcasters || []).some((b) => (b.type || 'OTT') === state.selectedBroadcastType);
+            if (!hasType) return false;
+          }
+          if (state.selectedBroadcaster !== 'ALL') {
+            const hasBroadcaster = (ev.broadcasters || []).some((b) => b.name === state.selectedBroadcaster);
+            if (!hasBroadcaster) return false;
+          }
+          if (state.onlyFollowed && !isEventFollowed(ev)) {
+            return false;
+          }
+          if (query) {
+            const haystack = [
+              ev.title,
+              ev.venue,
+              ev.category,
+              ev.league,
+              CATEGORY_META[ev.category]?.label,
+              ev.homeTeam,
+              ev.awayTeam,
+              ...(ev.tags || []),
+              ...(ev.broadcasters || []).map((b) => `${b.name} ${b.channel || ''} ${BROADCAST_TYPE_META[b.type || 'OTT']?.label || ''}`)
+            ].filter(Boolean).join(' ').toLowerCase();
+            if (!haystack.includes(query)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => new Date(a.startTimeUTC) - new Date(b.startTimeUTC));
+    }
+
+    function populateBroadcasterFilter() {
+      const select = document.getElementById('broadcaster-select');
+      const currentVal = state.selectedBroadcaster;
+      const groupedNames = { OTT: new Set(), CABLE: new Set(), MOD: new Set() };
+
+      state.events.forEach((ev) => {
+        (ev.broadcasters || []).forEach((b) => {
+          const type = BROADCAST_TYPE_META[b.type] ? b.type : 'OTT';
+          if (state.selectedBroadcastType === 'ALL' || state.selectedBroadcastType === type) {
+            groupedNames[type].add(b.name);
+          }
+        });
+      });
+
+      select.innerHTML = '<option value="ALL">全部合法轉播商</option>';
+      const allValidNames = new Set();
+
+      BROADCAST_TYPE_ORDER.forEach((type) => {
+        const names = Array.from(groupedNames[type]).sort();
+        if (names.length === 0) return;
+        const meta = BROADCAST_TYPE_META[type];
+        const optgroup = document.createElement('optgroup');
+        optgroup.label = `${meta.icon} ${meta.label}`;
+        names.forEach((name) => {
+          allValidNames.add(name);
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          optgroup.appendChild(opt);
+        });
+        select.appendChild(optgroup);
+      });
+
+      if (allValidNames.has(currentVal)) {
+        select.value = currentVal;
+      } else {
+        select.value = 'ALL';
+        state.selectedBroadcaster = 'ALL';
+      }
+    }
+
+    /* ============================================================================
+       8. RFC 5545 (.ics) 與 Google Calendar 匯出模組
+       ============================================================================ */
+    function toICSDateUTC(isoString) {
+      return new Date(isoString).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+    }
+
+    function buildGoogleCalendarUrl(event) {
+      const start = toICSDateUTC(event.startTimeUTC);
+      const end = toICSDateUTC(event.endTimeUTC);
+      const broadcastersText = (event.broadcasters || [])
+        .map((b) => {
+          const tLabel = BROADCAST_TYPE_META[b.type || 'OTT']?.label || '網路平台';
+          return `[${tLabel}] ${b.name}${b.channel ? ` (${b.channel})` : ''}: ${b.url}`;
+        })
+        .join('\n');
+      const details = `賽事分類：${CATEGORY_META[event.category]?.label || event.category} (${event.league || ''})\n正版轉播入口：\n${broadcastersText}\n\n由 動曆 SportCal 匯出`;
+      const params = new URLSearchParams({
+        action: 'TEMPLATE',
+        text: `[${event.league || event.category}] ${event.title}`,
+        dates: `${start}/${end}`,
+        location: event.venue || '',
+        details,
+      });
+      return `https://calendar.google.com/calendar/render?${params.toString()}`;
+    }
+
+    function downloadICSFile(event) {
+      const escapeICS = (str = '') => String(str).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+      const broadcastersText = (event.broadcasters || [])
+        .map((b) => `${b.name}${b.channel ? ` (${b.channel})` : ''} (${b.url})`)
+        .join(' | ');
+      const lines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//SportCal//DongLi 2026//ZH',
+        'CALSCALE:GREGORIAN',
+        'METHOD:PUBLISH',
+        'BEGIN:VEVENT',
+        `UID:${event.eventId}@sportcal.dongli`,
+        `DTSTAMP:${toICSDateUTC(new Date().toISOString())}`,
+        `DTSTART:${toICSDateUTC(event.startTimeUTC)}`,
+        `DTEND:${toICSDateUTC(event.endTimeUTC)}`,
+        `SUMMARY:${escapeICS(`[${event.league || event.category}] ${event.title}`)}`,
+        `LOCATION:${escapeICS(event.venue || '')}`,
+        `DESCRIPTION:${escapeICS(`合法轉播：${broadcastersText}`)}`,
+        'BEGIN:VALARM',
+        'TRIGGER:-PT15M',
+        'ACTION:DISPLAY',
+        'DESCRIPTION:動曆開賽前 15 分鐘提醒',
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ];
+      const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${event.eventId}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`已下載 ${event.title} 的 .ics 行事曆檔`, 'success');
+    }
+
+    /* ============================================================================
+       9. Gemini AI 賽況與場館天氣情報 (含離線智慧摘要備援)
+       ============================================================================ */
+    async function fetchGeminiEventInsight(event) {
+      state.aiInsights[event.eventId] = { loading: true, text: '' };
+      renderApp();
+
+      const prompt = `你是一位專業體育賽評與觀賽助理。請針對以下賽事提供簡潔的繁體中文觀賽情報（80字以內，分為「場館天氣/環境」、「焦點看點」、「觀賽建議」三點）：
+賽事：${event.title}
+聯賽：${event.league || event.category}
+地點：${event.venue}
+開賽 UTC：${event.startTimeUTC}`;
+
+      if (geminiApiKey) {
+        try {
+          const resp = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${geminiApiKey}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+              }),
+            }
+          );
+          if (resp.ok) {
+            const data = await resp.json();
+            const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (text) {
+              state.aiInsights[event.eventId] = { loading: false, text: text.trim() };
+              renderApp();
+              return;
+            }
+          }
+        } catch (err) {
+          console.warn('Gemini API 呼叫失敗，切換至智慧摘要備援:', err);
+        }
+      }
+
+      // 備援智慧摘要 (確保 Demo 無 API Key 也能呈現完整體驗)
+      await new Promise((r) => setTimeout(r, 450));
+      const fallbackMap = {
+        F1: `🌤️ 場館天氣：夜賽乾燥微風，賽道溫度約 24°C，降雨機率 < 10%。\n🏁 焦點看點：輪胎衰退與進站策略將左右頒獎台。\n💡 觀賽建議：開賽前 10 分鐘切入暖胎圈與起跑燈號。`,
+        NBA: `🏟️ 場館環境：室內恆溫球館，主場氛圍高張。\n🔥 焦點看點：外線手感與第四節關鍵球權防守。\n💡 觀賽建議：留意賽前 30 分鐘傷兵出賽名單更新。`,
+        Baseball: `⚾ 場館天氣：${event.status === 'POSTPONED' ? '受降雨影響場地積水，請留意官方補賽公告。' : '多雲微風、體感舒適，適合打擊發揮。'}\n🎯 焦點看點：先發投手前五局壓制力與牛棚調度。`,
+        Football: `⚽ 場館天氣：夜間涼爽約 12°C，草皮狀況良好。\n🔥 焦點看點：中場逼搶與邊路反擊節奏。\n💡 觀賽建議：開賽前 1 小時可先確認先發 11 人名單。`,
+        TableTennis: `🏓 場館環境：室內空調場館，無風向干擾。\n🔥 焦點看點：前三板發接發搶攻與反手相持對拉。`,
+        Tennis: `🎾 場館環境：室內硬地球場，球速偏快有利發球局。\n🔥 焦點看點：一發進球率與破發點心理素質。`,
+        Badminton: `🏸 場館環境：大型體育館，需留意場館空調順逆風向。\n🔥 焦點看點：網前細膩控球與多拍拉吊體能考驗。`,
+        LoL: `🎮 賽事環境：線下主場館 BO3/BO5 對決。\n🔥 焦點看點：BP 英雄池博弈與前 15 分鐘地圖資源控場。`,
+      };
+
+      state.aiInsights[event.eventId] = {
+        loading: false,
+        text: fallbackMap[event.category] || '🌤️ 場館環境良好，建議提前 10 分鐘進入合法轉播平台收看賽前分析。',
+      };
+      renderApp();
+    }
+
+    /* ============================================================================
+       10. UI 渲染引擎 (賽事卡片 / 今日焦點 / 列表模式 / 月曆模式)
+       ============================================================================ */
+    function renderCategoryFilters() {
+      const container = document.getElementById('category-filter-bar');
+      const allBtnActive = state.selectedCategory === 'ALL';
+
+      let html = `
+        <button
+          data-category="ALL"
+          type="button"
+          class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border transition ${
+            allBtnActive
+              ? 'bg-slate-100 text-slate-950 border-slate-100'
+              : 'bg-slate-950/80 text-slate-300 border-slate-800 hover:border-slate-600'
+          }"
+        >
+          全部賽事
+        </button>
+      `;
+
+      Object.entries(CATEGORY_META).forEach(([key, meta]) => {
+        const isActive = state.selectedCategory === key;
+        html += `
+          <button
+            data-category="${key}"
+            type="button"
+            class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border transition inline-flex items-center gap-1.5 ${
+              isActive
+                ? meta.activeBtnClass
+                : 'bg-slate-950/80 text-slate-300 border-slate-800 hover:border-slate-600'
+            }"
+          >
+            <span>${meta.icon}</span><span>${meta.label}</span>
+          </button>
+        `;
+      });
+
+      container.innerHTML = html;
+
+      // 動態渲染細分聯賽篩選列
+      const subBar = document.getElementById('subleague-filter-bar');
+      const catMeta = CATEGORY_META[state.selectedCategory];
+      if (catMeta && catMeta.leagues && catMeta.leagues.length > 1) {
+        subBar.classList.remove('hidden');
+        let subHtml = `<span class="text-xs text-slate-500 font-medium mr-1">細分聯賽：</span>`;
+        subHtml += `
+          <button
+            data-league="ALL"
+            type="button"
+            class="league-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
+              state.selectedLeague === 'ALL'
+                ? 'bg-slate-200 text-slate-950 border-slate-200'
+                : 'bg-slate-950/80 text-slate-400 border-slate-800 hover:text-slate-200'
+            }"
+          >
+            全部 ${catMeta.label}
+          </button>
+        `;
+        catMeta.leagues.forEach((lg) => {
+          const isLgActive = state.selectedLeague === lg;
+          subHtml += `
+            <button
+              data-league="${lg}"
+              type="button"
+              class="league-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
+                isLgActive
+                  ? catMeta.activeBtnClass
+                  : 'bg-slate-950/80 text-slate-400 border-slate-800 hover:text-slate-200'
+              }"
+            >
+              ${lg}
+            </button>
+          `;
+        });
+        subBar.innerHTML = subHtml;
+      } else {
+        subBar.classList.add('hidden');
+        subBar.innerHTML = '';
+      }
+    }
+
+    function renderEventCard(event) {
+      const meta = CATEGORY_META[event.category] || CATEGORY_META.F1;
+      const tz = resolveEventTimezone(event);
+      const { timeStr, dateStr, tzShort } = formatEventDateTime(event.startTimeUTC, tz);
+      const status = computeDynamicStatus(event);
+      const isPostponed = status === 'POSTPONED';
+      const isLive = status === 'LIVE';
+      const isFinished = status === 'FINISHED';
+      const isFollowed = isEventFollowed(event);
+      const isReminded = state.remindedEventIds.has(event.eventId);
+
+      // 狀態徽章
+      let statusBadge = '';
+      if (isPostponed) {
+        statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-500/20 text-red-400 border border-red-500/40">⚠️ 比賽延期 / POSTPONED</span>`;
+      } else if (isLive) {
+        statusBadge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40"><span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>進行中 LIVE</span>`;
+      } else if (isFinished) {
+        statusBadge = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-400 border border-slate-700">已結束</span>`;
+      } else {
+        statusBadge = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-800/90 text-slate-300 border border-slate-700/80">即將開賽</span>`;
+      }
+
+      // 倒數計時顯示
+      const countdown = !isPostponed && !isLive && !isFinished ? formatCountdown(event.startTimeUTC) : null;
+
+      // 轉播商依通路類型分組 (網路平台 / 有線電視 / MOD)
+      const groupedBroadcasters = { OTT: [], CABLE: [], MOD: [] };
+      (event.broadcasters || []).forEach((b) => {
+        const type = BROADCAST_TYPE_META[b.type] ? b.type : 'OTT';
+        groupedBroadcasters[type].push(b);
+      });
+
+      const broadcastersHtml = BROADCAST_TYPE_ORDER
+        .filter((type) => groupedBroadcasters[type].length > 0)
+        .map((type) => {
+          const tMeta = BROADCAST_TYPE_META[type];
+          const linksHtml = groupedBroadcasters[type].map((b) => `
+            <a
+              href="${b.url}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-950/90 hover:bg-slate-800 border border-slate-700/80 hover:border-slate-500 text-xs font-medium text-slate-200 transition group"
+            >
+              <span>${b.name}</span>
+              ${b.channel ? `<span class="px-1.5 py-0.2 rounded bg-slate-800 text-slate-300 font-mono text-[10px] border border-slate-700">${b.channel}</span>` : ''}
+              ${b.isFree ? '<span class="px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">免費</span>' : ''}
+              <span class="text-slate-400 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform">↗</span>
+            </a>
+          `).join('');
+
+          return `
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold border shrink-0 ${tMeta.badgeClass}">
+                ${tMeta.icon} ${tMeta.label}
+              </span>
+              ${linksHtml}
+            </div>
+          `;
+        }).join('');
+
+      // AI 情報區塊
+      const aiState = state.aiInsights[event.eventId];
+      let aiBlockHtml = '';
+      if (aiState) {
+        aiBlockHtml = `
+          <div class="mt-3 p-3.5 rounded-xl bg-slate-950/90 border border-indigo-500/30 text-xs text-slate-300 leading-relaxed whitespace-pre-line">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="font-semibold text-indigo-300">✨ Gemini AI 賽道與觀賽情報</span>
+            </div>
+            ${aiState.loading ? '<span class="text-slate-400 animate-pulse">正在分析場館天氣與賽事看點...</span>' : aiState.text}
+          </div>
+        `;
+      }
+
+      return `
+        <article class="relative bg-slate-900/80 backdrop-blur-md border ${isPostponed ? 'border-red-500/40' : 'border-slate-800 hover:border-slate-700'} rounded-2xl overflow-hidden transition shadow-lg shadow-black/20">
+          <!-- 左側語意色條 -->
+          <div class="absolute left-0 top-0 bottom-0 w-1.5 ${isPostponed ? 'bg-red-500' : meta.barClass}"></div>
+
+          <div class="p-4 sm:p-5 pl-5 sm:pl-6 space-y-3.5">
+            <!-- 頂部標籤與開賽時間 -->
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-bold border ${meta.badgeClass}">
+                    ${meta.icon} ${event.league || meta.label}
+                  </span>
+                  ${statusBadge}
+                  ${isFollowed ? '<span class="inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30">⭐ 已追蹤</span>' : ''}
+                  ${event.metadata?.round ? `<span class="text-xs text-slate-500">${typeof event.metadata.round === 'number' ? `Round ${event.metadata.round}` : event.metadata.round}</span>` : ''}
+                </div>
+
+                <h3 class="text-base sm:text-lg font-bold text-slate-100 leading-snug">
+                  ${event.title}
+                </h3>
+
+                <p class="text-xs sm:text-sm text-slate-400 flex items-center gap-1.5">
+                  <span>📍</span>
+                  <span>${event.venue}</span>
+                </p>
+              </div>
+
+              <!-- 時間與倒數計時區塊 -->
+              <div class="sm:text-right shrink-0 bg-slate-950/70 sm:bg-transparent p-2.5 sm:p-0 rounded-xl border sm:border-0 border-slate-800/80">
+                <div class="text-xs text-slate-400">${dateStr} · <span class="font-mono text-slate-500">${tzShort}</span></div>
+                <div class="text-xl sm:text-2xl font-extrabold font-mono text-slate-100 tracking-tight ${isPostponed ? 'line-through text-slate-500' : ''}">
+                  ${timeStr}
+                </div>
+                ${countdown ? `<div class="text-xs font-mono text-amber-400 mt-0.5" data-countdown="${event.startTimeUTC}">⏳ 倒數 ${countdown}</div>` : ''}
+              </div>
+            </div>
+
+            <!-- 轉播商一鍵導引 (依網路平台 / 有線電視 / MOD 分類) -->
+            <div class="space-y-2 pt-1">
+              ${broadcastersHtml}
+            </div>
+
+            <!-- 底部操作列：行事曆匯出 / 提醒 / AI 情報 -->
+            <div class="pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                ${
+                  isPostponed
+                    ? `<span class="px-3 py-1.5 rounded-xl bg-red-500/10 border border-red-500/20 text-xs text-red-400 cursor-not-allowed">⛔ 延期賽事已停用日曆匯出</span>`
+                    : `
+                      <a
+                        href="${buildGoogleCalendarUrl(event)}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition"
+                      >
+                        📅 Google 日曆
+                      </a>
+                      <button
+                        type="button"
+                        data-action="download-ics"
+                        data-event-id="${event.eventId}"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition"
+                      >
+                        ⬇️ 下載 .ics
+                      </button>
+                    `
+                }
+
+                <button
+                  type="button"
+                  data-action="toggle-remind"
+                  data-event-id="${event.eventId}"
+                  ${isPostponed || isFinished ? 'disabled' : ''}
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition ${
+                    isReminded
+                      ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                      : 'bg-slate-800/90 hover:bg-slate-700 text-slate-300 border-slate-700'
+                  } ${isPostponed || isFinished ? 'opacity-40 cursor-not-allowed' : ''}"
+                >
+                  ${isReminded ? '🔔 已設賽前 15 分提醒' : '🔕 設賽前提醒'}
+                </button>
+              </div>
+
+              <button
+                type="button"
+                data-action="ai-insight"
+                data-event-id="${event.eventId}"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 text-xs font-semibold transition"
+              >
+                ✨ AI 天氣與情報
+              </button>
+            </div>
+
+            ${aiBlockHtml}
+          </div>
+        </article>
+      `;
+    }
+
+    function renderEmptyState(message = '目前沒有符合條件的賽事，試著放寬篩選條件或切換檢視模式吧！') {
+      return `
+        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-10 text-center space-y-3">
+          <div class="text-4xl">🏟️</div>
+          <p class="text-slate-300 font-medium">${message}</p>
+          <button
+            type="button"
+            id="btn-reset-filters"
+            class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium border border-slate-700 transition"
+          >
+            重設全部篩選條件
+          </button>
+        </div>
+      `;
+    }
+
+    function renderTodayView(events) {
+      const tz = getGlobalDisplayTimezone();
+      const todayKey = formatDateKeyInTimezone(new Date().toISOString(), tz);
+      const todayEvents = events.filter((ev) => {
+        const evTz = resolveEventTimezone(ev);
+        const evKey = formatDateKeyInTimezone(ev.startTimeUTC, evTz);
+        return evKey === todayKey || computeDynamicStatus(ev) === 'LIVE';
+      });
+
+      if (todayEvents.length === 0) {
+        return renderEmptyState('今日目前沒有符合條件的賽事，可切換至「列表模式」或「月曆模式」查看未來幾天賽程！');
+      }
+
+      return `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base sm:text-lg font-bold text-slate-100 flex items-center gap-2">
+              <span>🔥 今日焦點賽程</span>
+              <span class="text-xs font-mono px-2 py-0.5 rounded-lg bg-slate-800 text-slate-400">${todayKey}</span>
+            </h2>
+            <span class="text-xs text-slate-500">依開賽時間由早到晚排序</span>
+          </div>
+          <div class="grid grid-cols-1 gap-4">
+            ${todayEvents.map(renderEventCard).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAgendaView(events) {
+      if (events.length === 0) return renderEmptyState();
+
+      const groups = new Map();
+      events.forEach((ev) => {
+        const tz = resolveEventTimezone(ev);
+        const key = formatDateKeyInTimezone(ev.startTimeUTC, tz);
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(ev);
+      });
+
+      const todayKey = formatDateKeyInTimezone(new Date().toISOString(), getGlobalDisplayTimezone());
+
+      return Array.from(groups.entries()).map(([dateKey, dayEvents]) => {
+        const isToday = dateKey === todayKey;
+        return `
+          <div class="space-y-3">
+            <div class="flex items-center gap-3 sticky top-[72px] z-20 bg-slate-950/90 backdrop-blur py-2">
+              <span class="px-3 py-1 rounded-xl font-mono text-xs sm:text-sm font-bold border ${
+                isToday
+                  ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                  : 'bg-slate-900 text-slate-200 border-slate-800'
+              }">
+                ${dateKey} ${isToday ? '· 今日' : ''}
+              </span>
+              <span class="text-xs text-slate-500">${dayEvents.length} 場賽事</span>
+              <div class="h-px flex-1 bg-slate-800/80"></div>
+            </div>
+            <div class="grid grid-cols-1 gap-4">
+              ${dayEvents.map(renderEventCard).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCalendarView(events) {
+      const year = state.calendarYear;
+      const month = state.calendarMonth; // 0-11
+      const firstDay = new Date(year, month, 1);
+      const startWeekday = firstDay.getDay(); // 0=Sun
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      const tz = getGlobalDisplayTimezone();
+      const todayKey = formatDateKeyInTimezone(new Date().toISOString(), tz);
+
+      // 將賽事依日期分組
+      const eventsByDate = new Map();
+      events.forEach((ev) => {
+        const key = formatDateKeyInTimezone(ev.startTimeUTC, resolveEventTimezone(ev));
+        if (!eventsByDate.has(key)) eventsByDate.set(key, []);
+        eventsByDate.get(key).push(ev);
+      });
+
+      if (!state.selectedCalendarDateKey) {
+        state.selectedCalendarDateKey = todayKey;
+      }
+
+      const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+      let cellsHtml = '';
+
+      for (let i = 0; i < startWeekday; i++) {
+        cellsHtml += `<div class="min-h-[72px] sm:min-h-[88px] rounded-xl bg-slate-950/40 border border-slate-900"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const dayEvents = eventsByDate.get(key) || [];
+        const isToday = key === todayKey;
+        const isSelected = key === state.selectedCalendarDateKey;
+
+        const dotsHtml = dayEvents.slice(0, 5).map((ev) => {
+          const meta = CATEGORY_META[ev.category] || CATEGORY_META.F1;
+          return `<span class="w-2 h-2 rounded-full ${meta.dotClass}" title="${ev.title}"></span>`;
+        }).join('');
+
+        cellsHtml += `
+          <button
+            type="button"
+            data-cal-date="${key}"
+            class="cal-day-btn min-h-[72px] sm:min-h-[88px] p-2 rounded-xl border text-left flex flex-col justify-between transition ${
+              isSelected
+                ? 'bg-slate-800/90 border-rose-500/70 ring-1 ring-rose-500/40'
+                : 'bg-slate-900/70 border-slate-800 hover:border-slate-600'
+            }"
+          >
+            <div class="flex items-center justify-between w-full">
+              <span class="text-xs sm:text-sm font-mono font-bold ${isToday ? 'px-1.5 py-0.5 rounded-md bg-rose-500 text-white' : 'text-slate-300'}">${day}</span>
+              ${dayEvents.length > 0 ? `<span class="text-[10px] font-mono text-slate-400">${dayEvents.length}場</span>` : ''}
+            </div>
+            <div class="flex flex-wrap gap-1 mt-2">${dotsHtml}</div>
+          </button>
+        `;
+      }
+
+      const selectedEvents = eventsByDate.get(state.selectedCalendarDateKey) || [];
+
+      return `
+        <div class="space-y-6">
+          <div class="bg-slate-900/80 backdrop-blur-md border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <button id="cal-prev-month" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold border border-slate-700 transition">← 上個月</button>
+              <h2 class="text-base sm:text-lg font-extrabold font-mono text-slate-100">${year} 年 ${month + 1} 月</h2>
+              <button id="cal-next-month" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold border border-slate-700 transition">下個月 →</button>
+            </div>
+
+            <div class="grid grid-cols-7 gap-1.5 sm:gap-2 text-center text-xs font-semibold text-slate-500">
+              ${weekdays.map((w) => `<div class="py-1">${w}</div>`).join('')}
+            </div>
+
+            <div class="grid grid-cols-7 gap-1.5 sm:gap-2">
+              ${cellsHtml}
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm sm:text-base font-bold text-slate-200">📌 ${state.selectedCalendarDateKey} 單日賽程（依時間由早到晚）</h3>
+              <span class="text-xs text-slate-500">${selectedEvents.length} 場賽事</span>
+            </div>
+            ${
+              selectedEvents.length > 0
+                ? `<div class="grid grid-cols-1 gap-4">${selectedEvents.map(renderEventCard).join('')}</div>`
+                : renderEmptyState(`${state.selectedCalendarDateKey} 當天目前沒有符合篩選條件的賽事。`)
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function renderApp() {
+      // 更新檢視按鈕樣式
+      document.querySelectorAll('.view-tab-btn').forEach((btn) => {
+        const isActive = btn.dataset.view === state.viewMode;
+        btn.className = `view-tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition flex items-center justify-center gap-1.5 ${
+          isActive
+            ? 'bg-rose-500/20 text-rose-300 border-rose-500/50 shadow-inner'
+            : 'bg-slate-950/70 text-slate-400 border-slate-800 hover:text-slate-200 hover:border-slate-700'
+        }`;
+      });
+
+      renderCategoryFilters();
+
+      const filtered = getFilteredEvents();
+
+      // 更新統計數據
+      const tz = getGlobalDisplayTimezone();
+      const todayKey = formatDateKeyInTimezone(new Date().toISOString(), tz);
+      const liveCount = state.events.filter((e) => computeDynamicStatus(e) === 'LIVE').length;
+      const todayCount = state.events.filter((e) => formatDateKeyInTimezone(e.startTimeUTC, resolveEventTimezone(e)) === todayKey).length;
+
+      document.getElementById('stat-live').textContent = liveCount;
+      document.getElementById('stat-today').textContent = todayCount;
+      document.getElementById('stat-total').textContent = filtered.length;
+
+      // 渲染主視圖
+      const container = document.getElementById('events-container');
+      if (state.viewMode === 'today') {
+        container.innerHTML = renderTodayView(filtered);
+      } else if (state.viewMode === 'agenda') {
+        container.innerHTML = renderAgendaView(filtered);
+      } else {
+        container.innerHTML = renderCalendarView(filtered);
+        bindCalendarEvents();
+      }
+    }
+
+    function bindCalendarEvents() {
+      document.getElementById('cal-prev-month')?.addEventListener('click', () => {
+        state.calendarMonth -= 1;
+        if (state.calendarMonth < 0) {
+          state.calendarMonth = 11;
+          state.calendarYear -= 1;
+        }
+        renderApp();
+      });
+
+      document.getElementById('cal-next-month')?.addEventListener('click', () => {
+        state.calendarMonth += 1;
+        if (state.calendarMonth > 11) {
+          state.calendarMonth = 0;
+          state.calendarYear += 1;
+        }
+        renderApp();
+      });
+
+      document.querySelectorAll('.cal-day-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedCalendarDateKey = btn.dataset.calDate;
+          renderApp();
+        });
+      });
+    }
+
+    /* ============================================================================
+       11. 追蹤清單彈窗、通知提醒與即時倒數計時器
+       ============================================================================ */
+    function updateWatchlistCount() {
+      const total = state.followedCategories.length + state.followedLeagues.length + state.followedTeams.length;
+      const el1 = document.getElementById('watchlist-count');
+      const el2 = document.getElementById('watchlist-count-mobile');
+      if (el1) el1.textContent = total;
+      if (el2) el2.textContent = total;
+    }
+
+    function renderWatchlistModalContent() {
+      const body = document.getElementById('watchlist-modal-body');
+      if (!body) return;
+
+      const catCheckboxes = Object.entries(CATEGORY_META).map(([key, meta]) => {
+        const checked = state.followedCategories.includes(key) ? 'checked' : '';
+        return `
+          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 hover:border-slate-700 cursor-pointer">
+            <input type="checkbox" class="wl-cat-cb accent-rose-500 w-4 h-4" value="${key}" ${checked} />
+            <span class="text-sm text-slate-200">${meta.icon} ${meta.label}</span>
+          </label>
+        `;
+      }).join('');
+
+      const leagueCheckboxes = AVAILABLE_LEAGUES.map((lg) => {
+        const checked = state.followedLeagues.includes(lg) ? 'checked' : '';
+        return `
+          <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950/80 border border-slate-800 hover:border-slate-700 cursor-pointer text-xs text-slate-200">
+            <input type="checkbox" class="wl-league-cb accent-rose-500 w-3.5 h-3.5" value="${lg}" ${checked} />
+            <span>${lg}</span>
+          </label>
+        `;
+      }).join('');
+
+      const teamCheckboxes = AVAILABLE_TEAMS.map((team) => {
+        const checked = state.followedTeams.includes(team) ? 'checked' : '';
+        return `
+          <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950/80 border border-slate-800 hover:border-slate-700 cursor-pointer text-xs text-slate-200">
+            <input type="checkbox" class="wl-team-cb accent-rose-500 w-3.5 h-3.5" value="${team}" ${checked} />
+            <span>${team}</span>
+          </label>
+        `;
+      }).join('');
+
+      body.innerHTML = `
+        <div class="space-y-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">追蹤運動類別</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${catCheckboxes}</div>
+        </div>
+        <div class="space-y-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">追蹤細分聯賽</h3>
+          <div class="flex flex-wrap gap-2">${leagueCheckboxes}</div>
+        </div>
+        <div class="space-y-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">追蹤球隊 / 車隊 / 選手</h3>
+          <div class="flex flex-wrap gap-2">${teamCheckboxes}</div>
+        </div>
+      `;
+    }
+
+    function updateNotifyPermissionUI() {
+      const icon = document.getElementById('notify-icon');
+      const label = document.getElementById('notify-label');
+      if (!('Notification' in window)) {
+        if (label) label.textContent = '不支援通知';
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        if (icon) icon.textContent = '🔔';
+        if (label) label.textContent = '提醒已開啟';
+      } else if (Notification.permission === 'denied') {
+        if (icon) icon.textContent = '🔕';
+        if (label) label.textContent = '已封鎖通知';
+      } else {
+        if (icon) icon.textContent = '🔔';
+        if (label) label.textContent = '開啟提醒';
+      }
+    }
+
+    function sendNotification(title, body) {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification(title, { body });
+        } catch (_) {
+          showToast(`${title}：${body}`, 'info');
+        }
+      } else {
+        showToast(`${title}：${body}`, 'info');
+      }
+    }
+
+    function checkUpcomingReminders() {
+      const nowMs = Date.now();
+      state.events.forEach((ev) => {
+        if (!state.remindedEventIds.has(ev.eventId)) return;
+        if (state.notifiedEventIds.has(ev.eventId)) return;
+        if (ev.status === 'POSTPONED') return;
+        const diffMin = (new Date(ev.startTimeUTC).getTime() - nowMs) / 60000;
+        if (diffMin > 0 && diffMin <= 15) {
+          state.notifiedEventIds.add(ev.eventId);
+          sendNotification('🏎️ 動曆開賽提醒', `${ev.title} 將於 ${Math.ceil(diffMin)} 分鐘後開賽！`);
+        }
+      });
+    }
+
+    function updateClockAndCountdowns() {
+      const clockEl = document.getElementById('current-clock-display');
+      if (clockEl) {
+        const tz = getGlobalDisplayTimezone();
+        const nowStr = new Intl.DateTimeFormat('zh-TW', {
+          timeZone: tz,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false,
+        }).format(new Date());
+        clockEl.textContent = `${nowStr} (${tz})`;
+      }
+
+      document.querySelectorAll('[data-countdown]').forEach((el) => {
+        const cd = formatCountdown(el.dataset.countdown);
+        if (cd) {
+          el.textContent = `⏳ 倒數 ${cd}`;
+        } else {
+          el.remove();
+        }
+      });
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const colorMap = {
+        success: 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200',
+        warning: 'bg-amber-950/95 border-amber-500/40 text-amber-200',
+        info: 'bg-slate-900/95 border-slate-700 text-slate-200',
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-medium transition-all duration-300 ${colorMap[type] || colorMap.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function syncOfflineStatus() {
+      const banner = document.getElementById('offline-banner');
+      if (!banner) return;
+      if (!navigator.onLine) {
+        banner.classList.remove('hidden');
+        showToast('目前處於離線模式，顯示本機快取賽程。', 'warning');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    /* ============================================================================
+       12. 全域事件綁定與啟動入口
+       ============================================================================ */
+    function bindGlobalEvents() {
+      // 檢視模式切換
+      document.querySelectorAll('.view-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.viewMode = btn.dataset.view;
+          renderApp();
+        });
+      });
+
+      // 類別與子聯賽事件委派
+      document.getElementById('category-filter-bar').addEventListener('click', (e) => {
+        const btn = e.target.closest('.cat-filter-btn');
+        if (!btn) return;
+        state.selectedCategory = btn.dataset.category;
+        state.selectedLeague = 'ALL';
+        renderApp();
+      });
+
+      document.getElementById('subleague-filter-bar').addEventListener('click', (e) => {
+        const btn = e.target.closest('.league-filter-btn');
+        if (!btn) return;
+        state.selectedLeague = btn.dataset.league;
+        renderApp();
+      });
+
+      // 時區切換
+      document.getElementById('timezone-select').addEventListener('change', (e) => {
+        state.selectedTimezone = e.target.value;
+        saveUserPreferencesToCloud();
+        updateClockAndCountdowns();
+        renderApp();
+      });
+
+      // 轉播通路類型篩選 (網路平台 / 有線電視 / MOD)
+      document.getElementById('broadcast-type-select').addEventListener('change', (e) => {
+        state.selectedBroadcastType = e.target.value;
+        populateBroadcasterFilter();
+        renderApp();
+      });
+
+      // 轉播商篩選
+      document.getElementById('broadcaster-select').addEventListener('change', (e) => {
+        state.selectedBroadcaster = e.target.value;
+        renderApp();
+      });
+
+      // 只看追蹤開關
+      document.getElementById('toggle-only-followed').addEventListener('change', (e) => {
+        state.onlyFollowed = e.target.checked;
+        renderApp();
+      });
+
+      // 搜尋欄
+      document.getElementById('search-input').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderApp();
+      });
+
+      // 賽事卡片互動按鈕委派 (.ics / 提醒 / AI 情報 / 重設篩選)
+      document.getElementById('events-container').addEventListener('click', (e) => {
+        const resetBtn = e.target.closest('#btn-reset-filters');
+        if (resetBtn) {
+          state.selectedCategory = 'ALL';
+          state.selectedLeague = 'ALL';
+          state.selectedBroadcastType = 'ALL';
+          state.selectedBroadcaster = 'ALL';
+          state.onlyFollowed = false;
+          state.searchQuery = '';
+          document.getElementById('broadcast-type-select').value = 'ALL';
+          document.getElementById('toggle-only-followed').checked = false;
+          document.getElementById('search-input').value = '';
+          populateBroadcasterFilter();
+          renderApp();
+          return;
+        }
+
+        const actionBtn = e.target.closest('[data-action]');
+        if (!actionBtn) return;
+        const action = actionBtn.dataset.action;
+        const eventId = actionBtn.dataset.eventId;
+        const event = state.events.find((ev) => ev.eventId === eventId);
+        if (!event) return;
+
+        if (action === 'download-ics') {
+          downloadICSFile(event);
+        } else if (action === 'toggle-remind') {
+          if (state.remindedEventIds.has(eventId)) {
+            state.remindedEventIds.delete(eventId);
+            showToast(`已取消「${event.title}」的賽前提醒`, 'info');
+          } else {
+            state.remindedEventIds.add(eventId);
+            showToast(`已設定「${event.title}」開賽前 15 分鐘提醒`, 'success');
+          }
+          saveUserPreferencesToCloud();
+          renderApp();
+        } else if (action === 'ai-insight') {
+          fetchGeminiEventInsight(event);
+        }
+      });
+
+      // 追蹤清單彈窗開關
+      const openWatchlist = () => {
+        renderWatchlistModalContent();
+        document.getElementById('watchlist-modal').classList.remove('hidden');
+      };
+      const closeWatchlist = () => {
+        document.getElementById('watchlist-modal').classList.add('hidden');
+      };
+
+      document.getElementById('btn-open-watchlist').addEventListener('click', openWatchlist);
+      document.getElementById('btn-open-watchlist-mobile').addEventListener('click', openWatchlist);
+      document.getElementById('btn-close-watchlist').addEventListener('click', closeWatchlist);
+
+      document.getElementById('btn-clear-watchlist').addEventListener('click', () => {
+        state.followedCategories = [];
+        state.followedLeagues = [];
+        state.followedTeams = [];
+        renderWatchlistModalContent();
+      });
+
+      document.getElementById('btn-save-watchlist').addEventListener('click', () => {
+        state.followedCategories = Array.from(document.querySelectorAll('.wl-cat-cb:checked')).map((el) => el.value);
+        state.followedLeagues = Array.from(document.querySelectorAll('.wl-league-cb:checked')).map((el) => el.value);
+        state.followedTeams = Array.from(document.querySelectorAll('.wl-team-cb:checked')).map((el) => el.value);
+        updateWatchlistCount();
+        saveUserPreferencesToCloud();
+        closeWatchlist();
+        renderApp();
+        showToast('已更新並同步您的追蹤清單！', 'success');
+      });
+
+      // 瀏覽器通知權限請求
+      document.getElementById('btn-notify-permission').addEventListener('click', async () => {
+        if (!('Notification' in window)) {
+          showToast('此瀏覽器不支援桌面通知，將改用頁內提示。', 'warning');
+          return;
+        }
+        const permission = await Notification.requestPermission();
+        updateNotifyPermissionUI();
+        if (permission === 'granted') {
+          showToast('已開啟開賽前 15 分鐘瀏覽器提醒！', 'success');
+        } else {
+          showToast('您未授權瀏覽器通知，仍可於頁內查看提醒狀態。', 'warning');
+        }
+      });
+
+      // 離線監聽
+      window.addEventListener('online', syncOfflineStatus);
+      window.addEventListener('offline', syncOfflineStatus);
+    }
+
+    // 啟動應用程式
+    function bootstrap() {
+      populateBroadcasterFilter();
+      updateWatchlistCount();
+      updateNotifyPermissionUI();
+      syncOfflineStatus();
+      bindGlobalEvents();
+      renderApp();
+      updateClockAndCountdowns();
+
+      // 每秒更新時鐘與開賽倒數計時；每 30 秒檢查賽前 15 分鐘提醒
+      setInterval(updateClockAndCountdowns, 1000);
+      setInterval(checkUpcomingReminders, 30000);
+
+      // 初始化 Firebase SDK (dongli-sports)
+      initFirebase();
+    }
+
+    bootstrap();
+  </script>
 </body>
 </html>
